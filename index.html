@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
@@ -6,1514 +7,972 @@
   <title>3D 2048 Immersive - 4x4x4</title>
   <style>
     :root {
-      --panel: rgba(8, 12, 20, 0.52);
-      --panel-strong: rgba(8, 12, 20, 0.72);
-      --line: rgba(255, 255, 255, 0.14);
-      --text: rgba(255, 255, 255, 0.94);
-      --muted: rgba(255, 255, 255, 0.68);
+      --panel: rgba(8,12,20,0.54);
+      --line: rgba(255,255,255,0.14);
+      --text: rgba(255,255,255,0.94);
+      --muted: rgba(255,255,255,0.66);
       --accent: #7fb1ff;
       --accent2: #ffc857;
-      --danger: #ff7777;
-      --ok: #9df0c1;
       --radius: 18px;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
     html, body {
-      width: 100%; height: 100%; margin: 0;
-      overflow: hidden; overscroll-behavior: none; touch-action: none;
-      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Segoe UI", sans-serif;
-      color: var(--text); background: #060912;
-      user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+      width:100%; height:100%; margin:0; overflow:hidden;
+      overscroll-behavior:none; touch-action:none;
+      font-family:-apple-system,BlinkMacSystemFont,"Helvetica Neue","Segoe UI",sans-serif;
+      color:var(--text); background:#060912;
+      user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
     }
-
     #app {
-      position: fixed; inset: 0; overflow: hidden;
+      position:fixed; inset:0; overflow:hidden;
       background:
-        radial-gradient(circle at 20% 10%, rgba(78, 122, 255, 0.25), transparent 32%),
-        radial-gradient(circle at 85% 18%, rgba(255, 198, 87, 0.15), transparent 28%),
-        radial-gradient(circle at 50% 95%, rgba(52, 255, 198, 0.12), transparent 32%),
-        linear-gradient(180deg, #09101f 0%, #050813 100%);
+        radial-gradient(circle at 20% 10%, rgba(78,122,255,.25), transparent 32%),
+        radial-gradient(circle at 85% 18%, rgba(255,198,87,.15), transparent 28%),
+        radial-gradient(circle at 50% 95%, rgba(52,255,198,.12), transparent 32%),
+        linear-gradient(180deg,#09101f 0%,#050813 100%);
     }
-
-    canvas { display: block; width: 100%; height: 100%; }
-
+    canvas { display:block; width:100%; height:100%; }
     .glass {
-      background: var(--panel);
-      border: 1px solid var(--line);
-      box-shadow: 0 14px 40px rgba(0,0,0,0.22), inset 0 1px 0 rgba(255,255,255,0.07);
-      backdrop-filter: blur(15px) saturate(1.15);
-      -webkit-backdrop-filter: blur(15px) saturate(1.15);
+      background:var(--panel);
+      border:1px solid var(--line);
+      box-shadow:0 14px 40px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.07);
+      backdrop-filter:blur(15px) saturate(1.15);
+      -webkit-backdrop-filter:blur(15px) saturate(1.15);
     }
-
     #topHud {
-      position: absolute; z-index: 20;
-      top: max(10px, env(safe-area-inset-top));
-      left: 50%; transform: translateX(-50%);
-      display: flex; align-items: center; gap: 6px;
-      padding: 7px; border-radius: 999px;
-      transition: opacity .3s ease, transform .3s ease;
-      max-width: calc(100vw - 24px);
-      white-space: nowrap; flex-wrap: nowrap;
+      position:absolute; z-index:20;
+      top:max(10px,env(safe-area-inset-top));
+      left:50%; transform:translateX(-50%);
+      display:flex; align-items:center; gap:5px; padding:6px;
+      border-radius:999px; max-width:calc(100vw - 20px); white-space:nowrap;
+      transition:opacity .3s ease,transform .3s ease;
     }
-
-    #topHud.quiet {
-      opacity: .22;
-      transform: translateX(-50%) translateY(-3px) scale(.97);
-    }
-
-    .brand {
-      display: flex; align-items: center; gap: 7px;
-      padding: 0 4px 0 7px;
-      font-weight: 900; letter-spacing: .04em; font-size: 13px;
-    }
-
+    #topHud.quiet { opacity:.2; transform:translateX(-50%) translateY(-3px) scale(.97); }
+    .brand { display:flex; align-items:center; gap:7px; padding:0 3px 0 6px; font-weight:900; font-size:13px; letter-spacing:.04em; }
     .brand .cubeIcon {
-      width: 20px; height: 20px; border-radius: 6px;
-      background: linear-gradient(135deg, #ffe69a, #ff8f70 55%, #7fa7ff);
-      box-shadow: 0 0 18px rgba(255, 198, 87, .38);
-      flex-shrink: 0;
+      width:20px; height:20px; border-radius:6px; flex-shrink:0;
+      background:linear-gradient(135deg,#ffe69a,#ff8f70 55%,#7fa7ff);
+      box-shadow:0 0 16px rgba(255,198,87,.4);
     }
-
     .chip {
-      min-width: 58px; padding: 4px 8px 5px;
-      border-radius: 999px;
-      background: rgba(255,255,255,0.075);
-      border: 1px solid rgba(255,255,255,0.09);
-      text-align: center;
+      min-width:54px; padding:4px 7px 5px; border-radius:999px;
+      background:rgba(255,255,255,.075); border:1px solid rgba(255,255,255,.09); text-align:center;
     }
-
-    .chip .label { display: block; font-size: 8px; line-height: 1; color: var(--muted); letter-spacing: .08em; }
-    .chip .value { display: block; margin-top: 2px; font-size: 15px; line-height: 1; font-weight: 900; font-variant-numeric: tabular-nums; }
-
-    .iconBtn, .smallBtn, .dirBtn, .powerBtn {
-      border: 1px solid rgba(255,255,255,.13);
-      color: var(--text); background: rgba(255,255,255,.09);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 8px 18px rgba(0,0,0,.18);
-      cursor: pointer; touch-action: manipulation;
-      font-weight: 800;
-      transition: transform .12s ease, background .16s ease, border-color .16s ease, opacity .16s ease;
-    }
-
-    .iconBtn:active, .smallBtn:active, .dirBtn:active, .powerBtn:active { transform: scale(.95); }
-
+    .chip .label { display:block; font-size:8px; line-height:1; color:var(--muted); letter-spacing:.08em; }
+    .chip .value { display:block; margin-top:2px; font-size:14px; line-height:1; font-weight:900; font-variant-numeric:tabular-nums; }
     .iconBtn {
-      width: 36px; height: 36px; border-radius: 999px;
-      display: grid; place-items: center; font-size: 15px; flex: 0 0 auto;
+      width:35px; height:35px; border-radius:999px; display:grid; place-items:center;
+      font-size:15px; flex:0 0 auto; cursor:pointer; touch-action:manipulation;
+      border:1px solid rgba(255,255,255,.13); color:var(--text);
+      background:rgba(255,255,255,.09);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.18);
+      font-weight:800; transition:transform .12s,background .15s,opacity .15s;
     }
-
-    .iconBtn.primary { background: rgba(127, 177, 255, .22); border-color: rgba(127,177,255,.38); }
-    .iconBtn.warn { background: rgba(255, 200, 87, .18); border-color: rgba(255,200,87,.35); }
-    .iconBtn.danger { background: rgba(255, 120, 80, .22); border-color: rgba(255,120,80,.38); }
-    .iconBtn.ok { background: rgba(157, 240, 193, .18); border-color: rgba(157,240,193,.35); }
-    .iconBtn.muted { opacity: .45; }
-
-    #restartBtn {
-      position: relative;
-    }
+    .iconBtn:active { transform:scale(.92); }
+    .iconBtn.primary { background:rgba(127,177,255,.22); border-color:rgba(127,177,255,.38); }
+    .iconBtn.warn    { background:rgba(255,200,87,.18);  border-color:rgba(255,200,87,.35); }
+    .iconBtn.danger  { background:rgba(255,100,80,.22);  border-color:rgba(255,100,80,.38); }
+    .iconBtn.ok      { background:rgba(157,240,193,.18); border-color:rgba(157,240,193,.35); }
+    .iconBtn.muted   { opacity:.4; }
     #restartBtn.pending {
-      background: rgba(255,200,87,.3);
-      border-color: rgba(255,200,87,.6);
-      animation: pendingPulse 0.5s ease-in-out infinite alternate;
+      background:rgba(255,200,87,.3) !important; border-color:rgba(255,200,87,.7) !important;
+      animation:pendingPulse .55s ease-in-out infinite alternate;
     }
     @keyframes pendingPulse {
-      from { box-shadow: 0 0 0 0 rgba(255,200,87,.4); }
-      to   { box-shadow: 0 0 0 6px rgba(255,200,87,.0); }
+      from { box-shadow:0 0 0 0 rgba(255,200,87,.5); }
+      to   { box-shadow:0 0 0 7px rgba(255,200,87,0); }
     }
-
-    #message {
-      position: absolute; z-index: 24;
-      left: 50%;
-      bottom: calc(18px + env(safe-area-inset-bottom));
-      transform: translateX(-50%);
-      padding: 10px 16px; border-radius: 999px;
-      color: rgba(255,255,255,.95); font-size: 13px; font-weight: 800;
-      opacity: 0; pointer-events: none;
-      transition: opacity .22s ease, transform .22s ease;
-      max-width: min(760px, calc(100vw - 24px));
-      text-align: center; white-space: nowrap;
-    }
-
-    #message.show { opacity: 1; transform: translateX(-50%) translateY(-4px); }
-    #message.win { background: rgba(255,200,87,.28) !important; border-color: rgba(255,200,87,.55) !important; }
-    #message.gameover { background: rgba(255,80,80,.25) !important; border-color: rgba(255,80,80,.5) !important; }
-
     #powerDock {
-      position: absolute; z-index: 18;
-      left: max(10px, env(safe-area-inset-left));
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      width: 230px; padding: 10px; border-radius: var(--radius);
-      transition: opacity .25s ease, transform .25s ease;
+      position:absolute; z-index:18;
+      left:max(10px,env(safe-area-inset-left));
+      bottom:calc(10px + env(safe-area-inset-bottom));
+      width:244px; padding:10px; border-radius:var(--radius);
+      transition:opacity .25s ease,transform .25s ease;
     }
-
-    #powerDock.quiet:not(.activeMode) {
-      opacity: .28;
-      transform: translateY(6px) scale(.97);
-    }
-
+    #powerDock.quiet:not(.activeMode) { opacity:.26; transform:translateY(6px) scale(.97); }
     .dockTitle {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-bottom: 8px; font-size: 12px; font-weight: 900;
-      letter-spacing: .06em; color: rgba(255,255,255,.82);
+      display:flex; justify-content:space-between; align-items:center; gap:6px;
+      margin-bottom:8px; font-size:11px; font-weight:900; letter-spacing:.06em; color:rgba(255,255,255,.8);
     }
-
-    .powerRows { display: grid; gap: 7px; }
-
-    .powerBtn {
-      width: 100%; min-height: 42px; border-radius: 14px;
-      display: grid; grid-template-columns: 1fr auto; align-items: center;
-      gap: 8px; padding: 8px 10px; text-align: left; font-size: 13px; line-height: 1.1;
+    .powerGrid { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+    .pBtn {
+      min-height:68px; border-radius:14px;
+      display:flex; flex-direction:column; align-items:center; justify-content:center;
+      gap:2px; padding:8px 6px; text-align:center; cursor:pointer; touch-action:manipulation;
+      border:1px solid rgba(255,255,255,.12); color:var(--text);
+      background:rgba(255,255,255,.08);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 6px 14px rgba(0,0,0,.18);
+      font-weight:800; transition:transform .12s,background .15s,border-color .15s,opacity .15s;
     }
-
-    .powerBtn strong { display: block; font-size: 13px; }
-    .powerBtn span { color: var(--muted); font-size: 11px; font-weight: 700; }
-    .powerBtn .count { font-size: 19px; font-weight: 950; color: var(--accent2); }
-    .powerBtn.active { background: rgba(255, 200, 87, .24); border-color: rgba(255, 200, 87, .6); }
-    .powerBtn:disabled { opacity: .38; cursor: default; }
-
+    .pBtn:active { transform:scale(.93); }
+    .pBtn:disabled { opacity:.35; cursor:default; }
+    .pBtn.active { background:rgba(255,200,87,.24); border-color:rgba(255,200,87,.6); }
+    .pBtn .pCount { font-size:22px; font-weight:950; color:var(--accent2); line-height:1; }
+    .pBtn .pName  { font-size:12px; font-weight:900; line-height:1.2; }
+    .pBtn .pInfo  { font-size:10px; color:var(--muted); font-weight:700; line-height:1.3; }
+    .pBtn.undo    .pCount { color:#a8d8ff; }
+    .pBtn.bigdrop .pCount { color:#ff9b9b; }
     #controlsDock {
-      position: absolute; z-index: 19;
-      right: max(10px, env(safe-area-inset-right));
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      width: 232px; padding: 10px; border-radius: var(--radius);
-      transition: opacity .25s ease, transform .25s ease;
+      position:absolute; z-index:19;
+      right:max(10px,env(safe-area-inset-right));
+      bottom:calc(10px + env(safe-area-inset-bottom));
+      width:228px; padding:10px; border-radius:var(--radius);
+      transition:opacity .25s ease,transform .25s ease;
     }
-
-    #controlsDock.collapsed { width: auto; padding: 7px; border-radius: 999px; }
+    #controlsDock.collapsed { width:auto; padding:7px; border-radius:999px; }
     #controlsDock.collapsed .dockTitle,
     #controlsDock.collapsed #dpad,
-    #controlsDock.collapsed .miniTools { display: none; }
-
-    #controlsDock.quiet:not(.collapsed) {
-      opacity: .36;
-      transform: translateY(6px) scale(.97);
-    }
-
-    #toggleControls {
-      display: none; min-width: 64px; height: 44px;
-      border-radius: 999px; padding: 0 14px; font-size: 14px;
-    }
-
-    #controlsDock.collapsed #toggleControls { display: inline-grid; place-items: center; }
-
+    #controlsDock.collapsed .swipeHint,
+    #controlsDock.collapsed .miniTools { display:none; }
+    #controlsDock.quiet:not(.collapsed) { opacity:.34; transform:translateY(6px) scale(.97); }
+    #toggleControls { display:none; min-width:64px; height:42px; border-radius:999px; padding:0 14px; font-size:14px; }
+    #controlsDock.collapsed #toggleControls { display:inline-grid; place-items:center; }
     #swipeBadge {
-      display: inline-block;
-      padding: 2px 7px; border-radius: 999px;
-      background: rgba(127,177,255,.25);
-      border: 1px solid rgba(127,177,255,.5);
-      font-size: 10px; font-weight: 900; color: var(--accent);
-      letter-spacing: .06em;
+      display:inline-block; padding:2px 7px; border-radius:999px;
+      background:rgba(127,177,255,.22); border:1px solid rgba(127,177,255,.5);
+      font-size:10px; font-weight:900; color:var(--accent); letter-spacing:.06em;
     }
-
-    #dpad {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px;
+    .swipeHint {
+      display:none; margin-top:5px; padding:5px 8px; border-radius:10px;
+      background:rgba(127,177,255,.1); border:1px solid rgba(127,177,255,.2);
+      font-size:10px; color:rgba(127,177,255,.85); font-weight:700; text-align:center; line-height:1.6;
     }
-
+    .swipeHint.show { display:block; }
+    #dpad { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
     .dirBtn {
-      height: 48px; border-radius: 16px; font-size: 11px; line-height: 1.08;
-      display: grid; place-items: center; padding: 4px;
+      height:46px; border-radius:15px; font-size:11px; line-height:1.1;
+      display:grid; place-items:center; padding:3px; cursor:pointer; touch-action:manipulation;
+      border:1px solid rgba(255,255,255,.13); color:var(--text);
+      background:rgba(255,255,255,.09);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 14px rgba(0,0,0,.18);
+      font-weight:800; transition:transform .12s,background .15s,border-color .15s;
     }
-
-    .dirBtn b { display: block; font-size: 15px; }
-    .dirBtn.empty { visibility: hidden; }
-    .dirBtn.z-btn { opacity: 0.7; }
-    .swipeMode .dirBtn.z-btn { opacity: 1; border-color: rgba(127,177,255,.45); background: rgba(127,177,255,.15); }
-
-    .miniTools { display: flex; gap: 6px; margin-top: 8px; }
-
+    .dirBtn b { display:block; font-size:15px; }
+    .dirBtn.empty { visibility:hidden; }
+    .dirBtn.z-btn { border-color:rgba(127,177,255,.3); }
+    .dirBtn.previewing { background:rgba(127,177,255,.24); border-color:rgba(127,177,255,.65); transform:scale(.96); }
+    .miniTools { display:flex; gap:6px; margin-top:7px; }
     .smallBtn {
-      flex: 1; min-height: 36px; border-radius: 12px; font-size: 11px; padding: 0 6px;
+      flex:1; min-height:34px; border-radius:12px; font-size:11px; padding:0 5px;
+      cursor:pointer; touch-action:manipulation; font-weight:800;
+      border:1px solid rgba(255,255,255,.13); color:var(--text);
+      background:rgba(255,255,255,.09);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08);
+      transition:transform .12s,background .15s;
     }
-
-    .smallBtn.swipeActive { background: rgba(127,177,255,.25); border-color: rgba(127,177,255,.55); color: var(--accent); }
-
+    .smallBtn:active { transform:scale(.93); }
+    .smallBtn.swipeActive { background:rgba(127,177,255,.22); border-color:rgba(127,177,255,.55); color:var(--accent); }
+    #message {
+      position:absolute; z-index:24; left:50%;
+      bottom:calc(18px + env(safe-area-inset-bottom));
+      transform:translateX(-50%);
+      padding:9px 15px; border-radius:999px;
+      color:rgba(255,255,255,.95); font-size:13px; font-weight:800;
+      opacity:0; pointer-events:none; transition:opacity .22s ease,transform .22s ease;
+      max-width:min(760px,calc(100vw - 24px)); text-align:center; white-space:nowrap;
+    }
+    #message.show { opacity:1; transform:translateX(-50%) translateY(-4px); }
+    #message.win      { background:rgba(255,200,87,.28) !important; border-color:rgba(255,200,87,.55) !important; }
+    #message.gameover { background:rgba(255,80,80,.25)  !important; border-color:rgba(255,80,80,.5)   !important; }
+    #comboDisplay {
+      position:absolute; z-index:25; left:50%; top:38%;
+      transform:translate(-50%,-50%);
+      pointer-events:none; opacity:0;
+      font-size:clamp(22px,5vw,38px); font-weight:900; color:#ffc857;
+      text-shadow:0 0 30px rgba(255,200,87,.9),0 2px 6px rgba(0,0,0,.6);
+      letter-spacing:.04em; text-align:center; white-space:nowrap;
+      transition:opacity .18s ease,transform .18s ease;
+    }
+    #comboDisplay.show { opacity:1; transform:translate(-50%,-65%); }
+    #swipeDirInd {
+      position:absolute; z-index:23; left:50%; top:50%; transform:translate(-50%,-50%);
+      pointer-events:none; opacity:0; font-size:54px;
+      filter:drop-shadow(0 0 18px rgba(127,177,255,.7));
+      transition:opacity .12s ease;
+    }
+    #swipeDirInd.show { opacity:0.78; }
     #saveIndicator {
-      position: absolute; z-index: 25;
-      top: max(14px, calc(env(safe-area-inset-top) + 4px));
-      right: max(14px, env(safe-area-inset-right));
-      font-size: 11px; font-weight: 900; color: var(--ok);
-      opacity: 0; transition: opacity .3s ease;
-      letter-spacing: .05em; pointer-events: none;
+      position:absolute; z-index:25;
+      top:max(14px,calc(env(safe-area-inset-top)+4px));
+      right:max(14px,env(safe-area-inset-right));
+      font-size:11px; font-weight:900; color:#9df0c1;
+      opacity:0; transition:opacity .3s ease; pointer-events:none;
     }
-
-    #saveIndicator.show { opacity: 1; }
-
+    #saveIndicator.show { opacity:1; }
     #milestoneFlash {
-      position: absolute; inset: 0; z-index: 30;
-      pointer-events: none;
-      opacity: 0;
-      background: radial-gradient(circle at 50% 50%, rgba(255,200,87,.18), transparent 60%);
-      transition: opacity .12s ease;
+      position:absolute; inset:0; z-index:30; pointer-events:none; opacity:0;
+      background:radial-gradient(circle at 50% 50%,rgba(255,200,87,.18),transparent 60%);
+      transition:opacity .12s ease;
     }
-
-    #milestoneFlash.show { opacity: 1; }
-
-    #helpPanel {
-      position: absolute; z-index: 40;
-      inset: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
-             max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
-      display: none; place-items: center; pointer-events: auto;
-    }
-
-    #helpPanel.show { display: grid; }
-
-    .helpCard {
-      width: min(760px, 100%); max-height: 86vh; overflow: auto;
-      border-radius: 26px; padding: 22px;
-      background: rgba(7, 11, 19, .86);
-      border: 1px solid rgba(255,255,255,.18);
-      box-shadow: 0 30px 80px rgba(0,0,0,.42);
-      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
-    }
-
-    .helpCard h2 { margin: 0 0 10px; font-size: 22px; }
-    .helpCard p { color: rgba(255,255,255,.76); line-height: 1.7; margin: 8px 0; }
-    .helpGrid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 14px 0; }
-    .helpItem { padding: 12px; border-radius: 14px; background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.08); }
-    .helpItem strong { display: block; margin-bottom: 4px; }
-
+    #milestoneFlash.show { opacity:1; }
     #selectionRing {
-      position: absolute; z-index: 22; pointer-events: none; display: none;
-      width: 54px; height: 54px; border-radius: 999px;
-      border: 2px solid var(--accent2);
-      box-shadow: 0 0 28px rgba(255,200,87,.65), inset 0 0 20px rgba(255,200,87,.2);
-      transform: translate(-50%, -50%);
+      position:absolute; z-index:22; pointer-events:none; display:none;
+      width:54px; height:54px; border-radius:999px;
+      border:2px solid var(--accent2);
+      box-shadow:0 0 26px rgba(255,200,87,.65),inset 0 0 18px rgba(255,200,87,.2);
+      transform:translate(-50%,-50%);
     }
-
+    #helpPanel {
+      position:absolute; z-index:40;
+      inset:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right))
+            max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+      display:none; place-items:center; pointer-events:auto;
+    }
+    #helpPanel.show { display:grid; }
+    .helpCard {
+      width:min(760px,100%); max-height:86vh; overflow:auto; border-radius:26px; padding:22px;
+      background:rgba(7,11,19,.88); border:1px solid rgba(255,255,255,.18);
+      box-shadow:0 30px 80px rgba(0,0,0,.44);
+      backdrop-filter:blur(18px); -webkit-backdrop-filter:blur(18px);
+    }
+    .helpCard h2 { margin:0 0 10px; font-size:21px; }
+    .helpCard p  { color:rgba(255,255,255,.76); line-height:1.7; margin:8px 0; }
+    .helpGrid { display:grid; grid-template-columns:repeat(2,1fr); gap:9px; margin:13px 0; }
+    .helpItem { padding:11px; border-radius:14px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.08); }
+    .helpItem strong { display:block; margin-bottom:4px; }
     .portraitWarning {
-      display: none; position: absolute; z-index: 60; inset: 0;
-      place-items: center; padding: 30px;
-      background: rgba(5, 8, 15, .82); text-align: center;
+      display:none; position:absolute; z-index:60; inset:0;
+      place-items:center; padding:30px; background:rgba(5,8,15,.82); text-align:center;
     }
-
-    .portraitWarning .card {
-      max-width: 420px; padding: 22px; border-radius: 24px;
-      background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
-    }
-
-    .portraitWarning h2 { margin: 0 0 8px; }
-    .portraitWarning p { margin: 0; color: rgba(255,255,255,.72); line-height: 1.6; }
-
-    @media (orientation: portrait) and (max-width: 900px) {
-      .portraitWarning { display: grid; }
-    }
-
-    @media (max-width: 900px) {
-      #topHud { gap: 4px; padding: 5px; }
-      .brand { font-size: 11px; padding-left: 4px; }
-      .brand span:last-child { display: none; }
-      .chip { min-width: 50px; padding: 4px 6px; }
-      .chip .value { font-size: 13px; }
-      .chip .label { font-size: 7px; }
-      .iconBtn { width: 32px; height: 32px; font-size: 13px; }
-      #powerDock { width: 206px; padding: 8px; }
-      #controlsDock { width: 210px; padding: 8px; }
-      .dirBtn { height: 44px; border-radius: 14px; }
-      .powerBtn { min-height: 38px; }
-      .helpGrid { grid-template-columns: 1fr; }
-    }
-
-    @media (max-height: 520px) {
-      #powerDock { width: 215px; }
-      #controlsDock { width: 215px; }
-      .dirBtn { height: 42px; }
-      .powerBtn { min-height: 38px; }
-      #message { bottom: calc(6px + env(safe-area-inset-bottom)); }
-    }
+    .portraitWarning .card { max-width:420px; padding:22px; border-radius:24px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); }
+    .portraitWarning h2 { margin:0 0 8px; }
+    .portraitWarning p  { margin:0; color:rgba(255,255,255,.72); line-height:1.6; }
+    @media (orientation:portrait) and (max-width:900px) { .portraitWarning { display:grid; } }
+    @media (max-width:900px) { #powerDock{width:218px;padding:8px;} #controlsDock{width:210px;padding:8px;} .dirBtn{height:43px;} .pBtn{min-height:60px;} .helpGrid{grid-template-columns:1fr;} }
+    @media (max-height:520px) { #message{bottom:calc(5px + env(safe-area-inset-bottom));} .pBtn{min-height:54px;} .dirBtn{height:40px;} }
   </style>
 </head>
 <body>
-  <div id="app">
-    <div id="topHud" class="glass">
-      <div class="brand"><span class="cubeIcon"></span><span>3D 2048</span></div>
-      <div class="chip"><span class="label">SCORE</span><span class="value" id="score">0</span></div>
-      <div class="chip"><span class="label">BEST</span><span class="value" id="best">0</span></div>
-      <div class="chip"><span class="label">MAX</span><span class="value" id="highest">0</span></div>
-      <button class="iconBtn danger" id="restartBtn" title="新規ゲーム">↺</button>
-      <button class="iconBtn ok" id="soundBtn" title="効果音">🔊</button>
-      <button class="iconBtn primary" id="fullscreenBtn" title="フルスクリーン">⛶</button>
-      <button class="iconBtn" id="helpBtn" title="操作説明">?</button>
-      <button class="iconBtn warn" id="hideHudBtn" title="UIを小さく">◔</button>
-    </div>
+<div id="app">
+  <div id="topHud" class="glass">
+    <div class="brand"><span class="cubeIcon"></span><span>3D 2048</span></div>
+    <div class="chip"><span class="label">SCORE</span><span class="value" id="score">0</span></div>
+    <div class="chip"><span class="label">BEST</span><span class="value" id="best">0</span></div>
+    <div class="chip"><span class="label">MAX</span><span class="value" id="highest">0</span></div>
+    <button class="iconBtn danger" id="restartBtn" title="新規ゲーム">↺</button>
+    <button class="iconBtn ok"      id="soundBtn"      title="効果音">🔊</button>
+    <button class="iconBtn primary" id="fullscreenBtn" title="フルスクリーン">⛶</button>
+    <button class="iconBtn"         id="helpBtn"       title="ヘルプ">?</button>
+    <button class="iconBtn warn"    id="hideHudBtn"    title="UI非表示">◔</button>
+  </div>
 
-    <div id="saveIndicator">💾 セーブ済</div>
-    <div id="milestoneFlash"></div>
+  <div id="saveIndicator">💾 セーブ済</div>
+  <div id="milestoneFlash"></div>
 
-    <div id="powerDock" class="glass">
-      <div class="dockTitle"><span>特殊操作</span><span id="powerHint">スコアで回復</span></div>
-      <div class="powerRows">
-        <button class="powerBtn" id="deleteBtn">
-          <span><strong>数字消去</strong><span id="deleteInfo">512点で解禁</span></span>
-          <span class="count" id="deleteCount">0</span>
-        </button>
-        <button class="powerBtn" id="swapBtn">
-          <span><strong>場所入替</strong><span id="swapInfo">2048点で解禁</span></span>
-          <span class="count" id="swapCount">0</span>
-        </button>
-      </div>
-    </div>
-
-    <div id="controlsDock" class="glass">
-      <button id="toggleControls" class="smallBtn">操作</button>
-      <div class="dockTitle">
-        <span>6方向移動 <span id="swipeBadge" style="display:none">スワイプ</span></span>
-        <button class="smallBtn" id="collapseControls" style="max-width:56px;min-height:28px;font-size:10px;">隠す</button>
-      </div>
-      <div id="dpad">
-        <button class="dirBtn empty"></button>
-        <button class="dirBtn" data-dir="up"><b>▲</b>上</button>
-        <button class="dirBtn empty"></button>
-        <button class="dirBtn" data-dir="left"><b>◀</b>左</button>
-        <button class="dirBtn z-btn" data-dir="back"><b>◆</b>奥</button>
-        <button class="dirBtn" data-dir="right"><b>▶</b>右</button>
-        <button class="dirBtn empty"></button>
-        <button class="dirBtn" data-dir="down"><b>▼</b>下</button>
-        <button class="dirBtn z-btn" data-dir="front"><b>●</b>手前</button>
-      </div>
-      <div class="miniTools">
-        <button class="smallBtn" id="resetViewBtn">視点</button>
-        <button class="smallBtn" id="autoRotateBtn">回転ON</button>
-        <button class="smallBtn" id="swipeModeBtn">スワイプ</button>
-      </div>
-    </div>
-
-    <div id="message" class="glass"></div>
-    <div id="selectionRing"></div>
-
-    <div id="helpPanel">
-      <div class="helpCard">
-        <h2>3D 2048 Immersive</h2>
-        <p>4×4×4の立体盤面で、上下・左右・奥・手前の6方向にタイルを動かします。同じ数字がぶつかると合体します。2048を超えてもプレイ継続！</p>
-        <div class="helpGrid">
-          <div class="helpItem"><strong>移動（フリーモード）</strong>右下の6方向ボタン。キーボード: A/D=左右、W/S=奥/手前、Q/E=上下。</div>
-          <div class="helpItem"><strong>移動（スワイプモード）</strong>1本指スワイプで左右・上下に移動。奥/手前は引き続きボタンを使用。</div>
-          <div class="helpItem"><strong>視点操作</strong>フリーモード: 1本指ドラッグで回転。スワイプモード: 2本指で回転。ピンチやホイールでズーム。</div>
-          <div class="helpItem"><strong>効果音</strong>上部の🔊ボタンでミュート切替。</div>
-          <div class="helpItem"><strong>数字消去</strong>512点で1回、以後1000点ごとに回復。ボタンを押してタイルをタップ。</div>
-          <div class="helpItem"><strong>場所入替</strong>2048点で1回、以後2500点ごとに回復。2つのタイルを順番にタップ。</div>
-          <div class="helpItem"><strong>自動セーブ</strong>毎回の移動後に自動保存。次回起動時に自動復元されます。</div>
-          <div class="helpItem"><strong>無限プレイ</strong>2048以降も4096→8192→...と続けられます。マイルストーンごとに祝福！</div>
-        </div>
-        <p>iPadでは横向き＋フルスクリーンがおすすめです。</p>
-        <button class="smallBtn" id="closeHelpBtn" style="width:100%;min-height:44px;margin-top:8px;">閉じる</button>
-      </div>
-    </div>
-
-    <div class="portraitWarning">
-      <div class="card">
-        <h2>横向き推奨</h2>
-        <p>iPadでは横画面にすると盤面が大きく表示され、特殊操作や6方向ボタンも邪魔になりにくくなります。</p>
-      </div>
+  <div id="powerDock" class="glass">
+    <div class="dockTitle"><span>特殊操作</span><span id="powerHint"></span></div>
+    <div class="powerGrid">
+      <button class="pBtn" id="deleteBtn">
+        <span class="pCount" id="deleteCount">0</span>
+        <span class="pName">数字消去</span>
+        <span class="pInfo"  id="deleteInfo">512点で解禁</span>
+      </button>
+      <button class="pBtn undo" id="undoBtn">
+        <span class="pCount" id="undoCount">0</span>
+        <span class="pName">1手戻す</span>
+        <span class="pInfo"  id="undoInfo">500点で解禁</span>
+      </button>
+      <button class="pBtn" id="swapBtn">
+        <span class="pCount" id="swapCount">0</span>
+        <span class="pName">場所入替</span>
+        <span class="pInfo"  id="swapInfo">2048点で解禁</span>
+      </button>
+      <button class="pBtn bigdrop" id="bigDropBtn">
+        <span class="pCount" id="bigDropCount">0</span>
+        <span class="pName">大数字投下</span>
+        <span class="pInfo"  id="bigDropInfo">3000点で解禁</span>
+      </button>
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
-  <script>
-    (() => {
-      'use strict';
+  <div id="controlsDock" class="glass">
+    <button id="toggleControls" class="smallBtn">操作</button>
+    <div class="dockTitle">
+      <span>6方向移動 <span id="swipeBadge" style="display:none">スワイプ</span></span>
+      <button class="smallBtn" id="collapseControls" style="max-width:52px;min-height:27px;font-size:10px;">隠す</button>
+    </div>
+    <div id="dpad">
+      <button class="dirBtn empty"></button>
+      <button class="dirBtn" data-dir="up"><b>▲</b>上</button>
+      <button class="dirBtn empty"></button>
+      <button class="dirBtn" data-dir="left"><b>◀</b>左</button>
+      <button class="dirBtn z-btn" data-dir="back"><b>◆</b>奥</button>
+      <button class="dirBtn" data-dir="right"><b>▶</b>右</button>
+      <button class="dirBtn empty"></button>
+      <button class="dirBtn" data-dir="down"><b>▼</b>下</button>
+      <button class="dirBtn z-btn" data-dir="front"><b>●</b>手前</button>
+    </div>
+    <div class="swipeHint" id="swipeHint">↗=奥　↙=手前<br>←→↑↓=左右上下</div>
+    <div class="miniTools">
+      <button class="smallBtn" id="resetViewBtn">視点</button>
+      <button class="smallBtn" id="autoRotateBtn">回転ON</button>
+      <button class="smallBtn" id="swipeModeBtn">スワイプ</button>
+    </div>
+  </div>
 
-      // ─── Constants ───────────────────────────────────────────────────────────
-      const SIZE = 4;
-      const GAP = 1.68;
-      const TILE_SIZE = 1.12;
-      const MOVE_MS = 185;
-      const SPAWN_MS = 260;
-      const MERGE_MS = 230;
-      const DELETE_UNLOCK = 512;
-      const DELETE_STEP = 1000;
-      const DELETE_MAX = 3;
-      const SWAP_UNLOCK = 2048;
-      const SWAP_STEP = 2500;
-      const SWAP_MAX = 2;
-      const SWIPE_THRESHOLD = 48;
-      const SAVE_KEY = '3d2048imm_v3';
-      const BEST_KEY = 'best3d2048Immersive';
+  <div id="message" class="glass"></div>
+  <div id="comboDisplay"></div>
+  <div id="swipeDirInd"></div>
+  <div id="selectionRing"></div>
 
-      const MILESTONES = [2048, 4096, 8192, 16384, 32768, 65536, 131072];
+  <div id="helpPanel">
+    <div class="helpCard">
+      <h2>🎮 3D 2048 Immersive</h2>
+      <p>4×4×4の立体盤面で6方向にタイルを動かします。同じ数字がぶつかると合体。2048を超えても無限続行！</p>
+      <div class="helpGrid">
+        <div class="helpItem"><strong>📱 スワイプモード（右下「スワイプ」）</strong>1本指で6方向：左右上下はそのまま、斜め↗=奥、↙=手前。2本指ドラッグで視点回転。</div>
+        <div class="helpItem"><strong>🕹️ フリーモード</strong>1本指ドラッグ=視点回転。右下ボタンで6方向移動。キーボードA/D/W/S/Q/E。Zキー=1手戻す。</div>
+        <div class="helpItem"><strong>👁️ 移動先プレビュー</strong>方向ボタンを長押しすると行き先が半透明で表示。スワイプ中も方向確定でプレビュー表示。</div>
+        <div class="helpItem"><strong>🔥 コンボシステム</strong>マージが連続するとコンボ倍率が上昇（×1.5→×2.0→…最大×4）。コンボが途切れるとリセット。</div>
+        <div class="helpItem"><strong>↩️ 1手戻す</strong>500点ごとに1回回復（最大5回）。直前の手を完全に取り消します。</div>
+        <div class="helpItem"><strong>💣 大数字投下</strong>3000点ごとに1回。256・512・1024をランダムで投下するハイリスク操作！</div>
+        <div class="helpItem"><strong>✂️ 数字消去 / 🔄 場所入替</strong>スコアに応じて回復する強力な特殊操作。</div>
+        <div class="helpItem"><strong>💾 自動セーブ</strong>毎移動後に自動保存。次回起動時に自動復元されます。</div>
+      </div>
+      <button class="smallBtn" id="closeHelpBtn" style="width:100%;min-height:44px;margin-top:10px;font-size:13px;">閉じる</button>
+    </div>
+  </div>
 
-      const DIRS = {
-        left:  { axis: 'x', sign: -1, label: '左' },
-        right: { axis: 'x', sign:  1, label: '右' },
-        down:  { axis: 'y', sign: -1, label: '下' },
-        up:    { axis: 'y', sign:  1, label: '上' },
-        back:  { axis: 'z', sign: -1, label: '奥' },
-        front: { axis: 'z', sign:  1, label: '手前' },
-      };
+  <div class="portraitWarning">
+    <div class="card"><h2>横向き推奨</h2><p>iPadでは横画面にすると盤面が大きく表示されます。</p></div>
+  </div>
+</div>
 
-      // Extended color palette for infinite play
-      const tilePalette = {
-        2:      0xeee4da,
-        4:      0xede0c8,
-        8:      0xf2b179,
-        16:     0xf59563,
-        32:     0xf67c5f,
-        64:     0xf65e3b,
-        128:    0xedcf72,
-        256:    0xedcc61,
-        512:    0xedc850,
-        1024:   0xedc53f,
-        2048:   0xedc22e,
-        4096:   0x9be7ff,
-        8192:   0x7affd4,
-        16384:  0xff9bef,
-        32768:  0xff7777,
-        65536:  0xffb347,
-        131072: 0xdda0dd,
-      };
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 
-      const milestoneColors = [0xff9bef, 0x9be7ff, 0x7affd4, 0xedc22e, 0xff7777, 0xffb347, 0xdda0dd];
+<script>
+(() => {
+  'use strict';
 
-      // ─── State ───────────────────────────────────────────────────────────────
-      let scene, camera, renderer;
-      let boardGroup, cellGroup, tileGroup, starGroup, guideGroup;
-      let raycaster, pointer;
-      let grid, tiles, tileSeq = 1;
-      let score = 0;
-      let best = Number(localStorage.getItem(BEST_KEY) || 0);
-      let won = false;
-      let gameOver = false;
-      let busy = false;
-      let animations = [];
-      let autoRotate = false;
-      let hudHidden = false;
-      let swipeMode = false;
-      let soundEnabled = true;
-      let audioCtx = null;
-      let activePower = null;
-      let swapFirstId = null;
-      let deleteUses = 0, swapUses = 0;
-      let nextDeleteScore = DELETE_UNLOCK, nextSwapScore = SWAP_UNLOCK;
-      let reachedMilestones = new Set();
-      let quietTimer = null, messageTimer = null;
-      let lastTime = performance.now();
-      let restartPending = false, restartPendingTimer = null;
-      let saveIndicatorTimer = null;
+  // ── Constants ────────────────────────────────────────────────────────
+  const SIZE=4, GAP=1.68, TILE_SIZE=1.12;
+  const MOVE_MS=185, SPAWN_MS=260, MERGE_MS=230;
+  const DELETE_UNLOCK=512,  DELETE_STEP=1000, DELETE_MAX=3;
+  const SWAP_UNLOCK=2048,   SWAP_STEP=2500,   SWAP_MAX=2;
+  const UNDO_UNLOCK=500,    UNDO_STEP=500,    UNDO_MAX=5;
+  const DROP_UNLOCK=3000,   DROP_STEP=4000,   DROP_MAX=3;
+  const SWIPE_THRESHOLD=46, SWIPE_RATIO=2.4;
+  const SAVE_KEY='3d2048imm_v4', BEST_KEY='best3d2048Immersive';
+  const MILESTONES=[2048,4096,8192,16384,32768,65536,131072];
+  const DIRS={
+    left:{axis:'x',sign:-1,label:'左'}, right:{axis:'x',sign:1,label:'右'},
+    down:{axis:'y',sign:-1,label:'下'}, up:{axis:'y',sign:1,label:'上'},
+    back:{axis:'z',sign:-1,label:'奥'}, front:{axis:'z',sign:1,label:'手前'},
+  };
+  const SWIPE_ICONS={left:'←',right:'→',up:'↑',down:'↓',back:'↗',front:'↙'};
+  const tilePalette={
+    2:0xeee4da,4:0xede0c8,8:0xf2b179,16:0xf59563,32:0xf67c5f,64:0xf65e3b,
+    128:0xedcf72,256:0xedcc61,512:0xedc850,1024:0xedc53f,2048:0xedc22e,
+    4096:0x9be7ff,8192:0x7affd4,16384:0xff9bef,32768:0xff7777,
+    65536:0xffb347,131072:0xdda0dd
+  };
+  const cycleColors=[0xff6b6b,0xffa07a,0xffd700,0x90ee90,0x87ceeb,0x9b59b6,0xf1c40f,0xe74c3c];
 
-      let drag = { active: false, moved: false, x: 0, y: 0, startX: 0, startY: 0, dist: 0, pointerId: null };
-      let pinch = { active: false, startDist: 0, startCameraLen: 0, pointers: new Map() };
+  // ── Three.js ─────────────────────────────────────────────────────────
+  let scene,camera,renderer,boardGroup,cellGroup,tileGroup,starGroup,guideGroup,ghostGroup,raycaster,pointer;
 
-      // ─── DOM refs ─────────────────────────────────────────────────────────────
-      const el = {
-        app: document.getElementById('app'),
-        topHud: document.getElementById('topHud'),
-        powerDock: document.getElementById('powerDock'),
-        controlsDock: document.getElementById('controlsDock'),
-        score: document.getElementById('score'),
-        best: document.getElementById('best'),
-        highest: document.getElementById('highest'),
-        message: document.getElementById('message'),
-        fullscreenBtn: document.getElementById('fullscreenBtn'),
-        helpBtn: document.getElementById('helpBtn'),
-        hideHudBtn: document.getElementById('hideHudBtn'),
-        helpPanel: document.getElementById('helpPanel'),
-        closeHelpBtn: document.getElementById('closeHelpBtn'),
-        restartBtn: document.getElementById('restartBtn'),
-        resetViewBtn: document.getElementById('resetViewBtn'),
-        autoRotateBtn: document.getElementById('autoRotateBtn'),
-        swipeModeBtn: document.getElementById('swipeModeBtn'),
-        collapseControls: document.getElementById('collapseControls'),
-        toggleControls: document.getElementById('toggleControls'),
-        deleteBtn: document.getElementById('deleteBtn'),
-        swapBtn: document.getElementById('swapBtn'),
-        deleteCount: document.getElementById('deleteCount'),
-        swapCount: document.getElementById('swapCount'),
-        deleteInfo: document.getElementById('deleteInfo'),
-        swapInfo: document.getElementById('swapInfo'),
-        powerHint: document.getElementById('powerHint'),
-        selectionRing: document.getElementById('selectionRing'),
-        saveIndicator: document.getElementById('saveIndicator'),
-        milestoneFlash: document.getElementById('milestoneFlash'),
-        swipeBadge: document.getElementById('swipeBadge'),
-        soundBtn: document.getElementById('soundBtn'),
-        dpad: document.getElementById('dpad'),
-      };
+  // ── State ────────────────────────────────────────────────────────────
+  let grid,tiles,tileSeq=1;
+  let score=0,best=Number(localStorage.getItem(BEST_KEY)||0);
+  let gameOver=false,busy=false,animations=[];
+  let autoRotate=false,hudHidden=false,swipeMode=false;
+  let soundEnabled=true,audioCtx=null;
+  let activePower=null,swapFirstId=null;
+  let deleteUses=0,nextDeleteScore=DELETE_UNLOCK;
+  let swapUses=0,nextSwapScore=SWAP_UNLOCK;
+  let undoUses=0,nextUndoScore=UNDO_UNLOCK;
+  let bigDropUses=0,nextDropScore=DROP_UNLOCK;
+  let reachedMilestones=new Set();
+  let undoStack=[];
+  let comboCount=0,comboMultiplier=1;
+  let ghostMeshes=[],lastGhostDir=null;
+  let quietTimer=null,messageTimer=null,saveIndTimer=null,comboTimer=null,swipeDirTimer=null;
+  let lastTime=performance.now();
+  let restartPending=false,restartTimer=null;
+  let drag={active:false,moved:false,x:0,y:0,startX:0,startY:0,dist:0,pointerId:null};
+  let pinch={active:false,startDist:0,startCameraLen:0,pointers:new Map(),lastCx:undefined,lastCy:undefined};
 
-      // ─── Init ─────────────────────────────────────────────────────────────────
-      init3D();
-      setupInput();
+  // ── DOM ──────────────────────────────────────────────────────────────
+  const $ = id => document.getElementById(id);
+  const el={
+    app:$('app'),topHud:$('topHud'),powerDock:$('powerDock'),controlsDock:$('controlsDock'),
+    score:$('score'),best:$('best'),highest:$('highest'),
+    message:$('message'),comboDisplay:$('comboDisplay'),swipeDirInd:$('swipeDirInd'),
+    selectionRing:$('selectionRing'),saveIndicator:$('saveIndicator'),milestoneFlash:$('milestoneFlash'),
+    swipeBadge:$('swipeBadge'),swipeHint:$('swipeHint'),powerHint:$('powerHint'),
+    deleteBtn:$('deleteBtn'),deleteCount:$('deleteCount'),deleteInfo:$('deleteInfo'),
+    swapBtn:$('swapBtn'),swapCount:$('swapCount'),swapInfo:$('swapInfo'),
+    undoBtn:$('undoBtn'),undoCount:$('undoCount'),undoInfo:$('undoInfo'),
+    bigDropBtn:$('bigDropBtn'),bigDropCount:$('bigDropCount'),bigDropInfo:$('bigDropInfo'),
+    restartBtn:$('restartBtn'),soundBtn:$('soundBtn'),fullscreenBtn:$('fullscreenBtn'),
+    helpBtn:$('helpBtn'),closeHelpBtn:$('closeHelpBtn'),hideHudBtn:$('hideHudBtn'),
+    helpPanel:$('helpPanel'),resetViewBtn:$('resetViewBtn'),autoRotateBtn:$('autoRotateBtn'),
+    swipeModeBtn:$('swipeModeBtn'),collapseControls:$('collapseControls'),
+    toggleControls:$('toggleControls'),dpad:$('dpad'),
+  };
 
-      const loaded = loadSave();
-      if (!loaded) newGame(true);
-      else {
-        updateUI();
-        showMessage('前回のゲームを読み込みました。↺ボタン2回タップで新規ゲームです。');
-      }
+  // ── Bootstrap ────────────────────────────────────────────────────────
+  init3D(); setupInput();
+  if (!loadSave()) newGame(true);
+  else { updateUI(); showMessage('前回のゲームを読み込みました。'); }
+  requestAnimationFrame(loop);
 
-      requestAnimationFrame(loop);
+  // ════════════════════════════════════════════════════════════════════════
+  // THREE.JS SETUP
+  // ════════════════════════════════════════════════════════════════════════
+  function init3D(){
+    scene=new THREE.Scene(); scene.fog=new THREE.FogExp2(0x060912,.038);
+    camera=new THREE.PerspectiveCamera(50,innerWidth/innerHeight,.1,1200);
+    camera.position.set(9.2,8.2,11.2); camera.lookAt(0,0,0);
+    renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+    renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));
+    renderer.setSize(innerWidth,innerHeight);
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    el.app.prepend(renderer.domElement);
+    scene.add(new THREE.AmbientLight(0xffffff,1.25));
+    const L1=new THREE.DirectionalLight(0xffffff,1.15); L1.position.set(8,12,10); scene.add(L1);
+    const L2=new THREE.DirectionalLight(0x80b8ff,.9); L2.position.set(-9,-3,-8); scene.add(L2);
+    const L3=new THREE.PointLight(0xffd28a,1.5,28); L3.position.set(0,5,8); scene.add(L3);
+    starGroup=new THREE.Group(); scene.add(starGroup); buildStars();
+    boardGroup=new THREE.Group(); boardGroup.rotation.x=-0.53; boardGroup.rotation.y=0.72; scene.add(boardGroup);
+    cellGroup=new THREE.Group(); tileGroup=new THREE.Group(); guideGroup=new THREE.Group(); ghostGroup=new THREE.Group();
+    boardGroup.add(cellGroup,guideGroup,ghostGroup,tileGroup);
+    buildBoardCells(); buildGuidePlanes();
+    raycaster=new THREE.Raycaster(); pointer=new THREE.Vector2();
+  }
 
-      // ─── Three.js Setup ──────────────────────────────────────────────────────
-      function init3D() {
-        scene = new THREE.Scene();
-        scene.fog = new THREE.FogExp2(0x060912, 0.038);
+  function buildStars(){
+    const pos=[];
+    for(let i=0;i<360;i++){const r=45+Math.random()*85,t=Math.random()*Math.PI*2,p=Math.acos(2*Math.random()-1);pos.push(r*Math.sin(p)*Math.cos(t),r*Math.cos(p),r*Math.sin(p)*Math.sin(t));}
+    const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));
+    starGroup.add(new THREE.Points(g,new THREE.PointsMaterial({color:0xffffff,size:.08,transparent:true,opacity:.62})));
+  }
 
-        camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 1200);
-        camera.position.set(9.2, 8.2, 11.2);
-        camera.lookAt(0, 0, 0);
+  function buildBoardCells(){
+    clearGroup(cellGroup);
+    const bG=new THREE.BoxGeometry(TILE_SIZE,TILE_SIZE,TILE_SIZE);
+    const eG=new THREE.EdgesGeometry(bG);
+    const bM=new THREE.MeshPhongMaterial({color:0x1d2a42,transparent:true,opacity:.105,shininess:16,depthWrite:false});
+    const eM=new THREE.LineBasicMaterial({color:0x90b5ff,transparent:true,opacity:.34});
+    for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++)for(let z=0;z<SIZE;z++){
+      const p=cellPos(x,y,z);
+      const c=new THREE.Mesh(bG,bM.clone()); c.position.copy(p); cellGroup.add(c);
+      const e=new THREE.LineSegments(eG,eM.clone()); e.position.copy(p); cellGroup.add(e);
+    }
+    const os=GAP*(SIZE-1)+TILE_SIZE;
+    cellGroup.add(new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(os,os,os)),
+      new THREE.LineBasicMaterial({color:0xc9daff,transparent:true,opacity:.36})));
+  }
 
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-        renderer.outputColorSpace = THREE.SRGBColorSpace;
-        el.app.prepend(renderer.domElement);
+  function buildGuidePlanes(){
+    clearGroup(guideGroup);
+    const os=GAP*(SIZE-1)+TILE_SIZE, pg=new THREE.PlaneGeometry(os,os);
+    [{rot:[Math.PI/2,0,0],pos:[0,-os/2,0],c:0x7fb1ff},{rot:[0,Math.PI/2,0],pos:[-os/2,0,0],c:0xffc857},{rot:[0,0,0],pos:[0,0,-os/2],c:0x9df0c1}]
+    .forEach(cfg=>{const m=new THREE.Mesh(pg,new THREE.MeshBasicMaterial({color:cfg.c,transparent:true,opacity:.035,side:THREE.DoubleSide,depthWrite:false}));m.rotation.set(...cfg.rot);m.position.set(...cfg.pos);guideGroup.add(m);});
+  }
 
-        scene.add(new THREE.AmbientLight(0xffffff, 1.25));
-        const main = new THREE.DirectionalLight(0xffffff, 1.15);
-        main.position.set(8, 12, 10); scene.add(main);
-        const rim = new THREE.DirectionalLight(0x80b8ff, 0.9);
-        rim.position.set(-9, -3, -8); scene.add(rim);
-        const warm = new THREE.PointLight(0xffd28a, 1.5, 28);
-        warm.position.set(0, 5, 8); scene.add(warm);
+  function cellPos(x,y,z){const o=(SIZE-1)/2;return new THREE.Vector3((x-o)*GAP,(y-o)*GAP,(z-o)*GAP);}
 
-        starGroup = new THREE.Group(); scene.add(starGroup); buildStars();
-        boardGroup = new THREE.Group();
-        boardGroup.rotation.x = -0.53;
-        boardGroup.rotation.y = 0.72;
-        scene.add(boardGroup);
+  // ════════════════════════════════════════════════════════════════════════
+  // AUDIO
+  // ════════════════════════════════════════════════════════════════════════
+  function ensureAudio(){
+    if(!audioCtx)try{audioCtx=new(window.AudioContext||window.webkitAudioContext)();}catch(e){}
+    if(audioCtx?.state==='suspended')audioCtx.resume().catch(()=>{});
+  }
+  function tone(freq,type,gain,dur,freqEnd,delay=0){
+    if(!soundEnabled||!audioCtx)return;
+    const now=audioCtx.currentTime+delay;
+    const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+    o.connect(g);g.connect(audioCtx.destination);
+    o.type=type;o.frequency.setValueAtTime(freq,now);
+    if(freqEnd)o.frequency.exponentialRampToValueAtTime(freqEnd,now+dur*.8);
+    g.gain.setValueAtTime(gain,now);g.gain.exponentialRampToValueAtTime(.001,now+dur);
+    o.start(now);o.stop(now+dur+.01);
+  }
+  const snd={
+    move:()=>tone(280,'sine',.10,.10,140),
+    merge:v=>{const b=Math.min(800,300+Math.log2(v||2)*65);tone(b,'triangle',.14,.22,b*1.42);tone(b*1.26,'sine',.07,.18,b*1.58,.04);},
+    spawn:()=>tone(520,'sine',.07,.09,680),
+    blocked:()=>{tone(90,'sawtooth',.10,.14);tone(70,'sawtooth',.06,.12,null,.05);},
+    undo:()=>{tone(600,'triangle',.10,.15,400);tone(400,'triangle',.07,.12,300,.08);},
+    milestone:v=>{const fs=v>=4096?[523,659,784,1047,1319]:[523,659,784,1047];fs.forEach((f,i)=>tone(f,'triangle',.16,.4,null,i*.1));},
+    bigdrop:()=>[180,220,280,350,440].forEach((f,i)=>tone(f,'sawtooth',.10,.2,null,i*.04)),
+    gameover:()=>[380,300,220,160].forEach((f,i)=>tone(f,'sawtooth',.12,.28,null,i*.14)),
+  };
 
-        cellGroup = new THREE.Group(); tileGroup = new THREE.Group(); guideGroup = new THREE.Group();
-        boardGroup.add(cellGroup, guideGroup, tileGroup);
+  // ════════════════════════════════════════════════════════════════════════
+  // SAVE / LOAD
+  // ════════════════════════════════════════════════════════════════════════
+  function saveGame(){
+    if(!tiles||tiles.size===0)return;
+    try{
+      const cells=[];for(const t of tiles.values())cells.push({v:t.value,x:t.x,y:t.y,z:t.z});
+      localStorage.setItem(SAVE_KEY,JSON.stringify({ver:4,cells,score,du:deleteUses,su:swapUses,uu:undoUses,bu:bigDropUses,nds:nextDeleteScore,nss:nextSwapScore,nus:nextUndoScore,nbs:nextDropScore,rm:[...reachedMilestones]}));
+      el.saveIndicator.classList.add('show');clearTimeout(saveIndTimer);saveIndTimer=setTimeout(()=>el.saveIndicator.classList.remove('show'),1200);
+    }catch(e){}
+  }
+  function loadSave(){
+    try{
+      const raw=localStorage.getItem(SAVE_KEY);if(!raw)return false;
+      const d=JSON.parse(raw);if(d.ver!==4||!Array.isArray(d.cells)||!d.cells.length)return false;
+      grid=mkGrid();tiles=new Map();tileSeq=1;
+      score=d.score||0;deleteUses=d.du||0;nextDeleteScore=d.nds||DELETE_UNLOCK;
+      swapUses=d.su||0;nextSwapScore=d.nss||SWAP_UNLOCK;undoUses=d.uu||0;nextUndoScore=d.nus||UNDO_UNLOCK;
+      bigDropUses=d.bu||0;nextDropScore=d.nbs||DROP_UNLOCK;reachedMilestones=new Set(d.rm||[]);
+      comboCount=0;comboMultiplier=1;gameOver=false;busy=false;animations=[];undoStack=[];activePower=null;swapFirstId=null;
+      clearGroup(tileGroup);
+      for(const c of d.cells)if(c.x>=0&&c.x<SIZE&&c.y>=0&&c.y<SIZE&&c.z>=0&&c.z<SIZE)createTile(c.v,c.x,c.y,c.z,false);
+      if(score>best){best=score;localStorage.setItem(BEST_KEY,best);}
+      gameOver=isGameOver();return true;
+    }catch(e){return false;}
+  }
 
-        buildBoardCells();
-        buildGuidePlanes();
-        raycaster = new THREE.Raycaster();
-        pointer = new THREE.Vector2();
-      }
+  // ════════════════════════════════════════════════════════════════════════
+  // SNAPSHOT / UNDO
+  // ════════════════════════════════════════════════════════════════════════
+  function takeSnapshot(){
+    const cells=[];for(const t of tiles.values())cells.push({v:t.value,x:t.x,y:t.y,z:t.z});
+    undoStack.push({cells,score,du:deleteUses,su:swapUses,bu:bigDropUses,nds:nextDeleteScore,nss:nextSwapScore,nus:nextUndoScore,nbs:nextDropScore,rm:new Set(reachedMilestones),combo:comboCount,mult:comboMultiplier});
+    if(undoStack.length>5)undoStack.shift();
+  }
+  function applyUndo(){
+    if(undoUses<=0||undoStack.length===0){showMessage(undoUses<=0?'1手戻す回数が残っていません。':'戻せる手がありません。');return;}
+    const s=undoStack.pop();undoUses--;
+    grid=mkGrid();tiles=new Map();tileSeq=1;
+    score=s.score;deleteUses=s.du;nextDeleteScore=s.nds;swapUses=s.su;nextSwapScore=s.nss;
+    bigDropUses=s.bu;nextDropScore=s.nbs;nextUndoScore=s.nus;reachedMilestones=new Set(s.rm);
+    comboCount=s.combo||0;comboMultiplier=s.mult||1;gameOver=false;busy=false;
+    clearGroup(tileGroup);for(const c of s.cells)createTile(c.v,c.x,c.y,c.z,true);
+    updateUI();showMessage('1手戻しました。');snd.undo();saveGame();
+  }
 
-      function buildStars() {
-        const positions = [];
-        for (let i = 0; i < 360; i++) {
-          const r = 45 + Math.random() * 85;
-          const theta = Math.random() * Math.PI * 2;
-          const phi = Math.acos(2 * Math.random() - 1);
-          positions.push(r * Math.sin(phi) * Math.cos(theta), r * Math.cos(phi), r * Math.sin(phi) * Math.sin(theta));
-        }
-        const geom = new THREE.BufferGeometry();
-        geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-        starGroup.add(new THREE.Points(geom, new THREE.PointsMaterial({ color: 0xffffff, size: 0.08, transparent: true, opacity: 0.62 })));
-      }
-
-      function buildBoardCells() {
-        clearGroup(cellGroup);
-        const baseGeom = new THREE.BoxGeometry(TILE_SIZE, TILE_SIZE, TILE_SIZE);
-        const edgeGeom = new THREE.EdgesGeometry(baseGeom);
-        const baseMat = new THREE.MeshPhongMaterial({ color: 0x1d2a42, transparent: true, opacity: 0.105, shininess: 16, depthWrite: false });
-        const edgeMat = new THREE.LineBasicMaterial({ color: 0x90b5ff, transparent: true, opacity: 0.34 });
-        for (let x = 0; x < SIZE; x++) for (let y = 0; y < SIZE; y++) for (let z = 0; z < SIZE; z++) {
-          const pos = cellPosition(x, y, z);
-          const cell = new THREE.Mesh(baseGeom, baseMat.clone()); cell.position.copy(pos); cellGroup.add(cell);
-          const edges = new THREE.LineSegments(edgeGeom, edgeMat.clone()); edges.position.copy(pos); cellGroup.add(edges);
-        }
-        const outerSize = GAP * (SIZE - 1) + TILE_SIZE;
-        cellGroup.add(new THREE.LineSegments(
-          new THREE.EdgesGeometry(new THREE.BoxGeometry(outerSize, outerSize, outerSize)),
-          new THREE.LineBasicMaterial({ color: 0xc9daff, transparent: true, opacity: 0.36 })
-        ));
-      }
-
-      function buildGuidePlanes() {
-        clearGroup(guideGroup);
-        const outerSize = GAP * (SIZE - 1) + TILE_SIZE;
-        const geom = new THREE.PlaneGeometry(outerSize, outerSize);
-        const configs = [
-          { rot: [Math.PI / 2, 0, 0], pos: [0, -outerSize / 2, 0], color: 0x7fb1ff },
-          { rot: [0, Math.PI / 2, 0], pos: [-outerSize / 2, 0, 0], color: 0xffc857 },
-          { rot: [0, 0, 0], pos: [0, 0, -outerSize / 2], color: 0x9df0c1 },
-        ];
-        for (const cfg of configs) {
-          const mesh = new THREE.Mesh(geom, new THREE.MeshBasicMaterial({ color: cfg.color, transparent: true, opacity: 0.035, side: THREE.DoubleSide, depthWrite: false }));
-          mesh.rotation.set(...cfg.rot); mesh.position.set(...cfg.pos); guideGroup.add(mesh);
-        }
-      }
-
-      // ─── Audio ────────────────────────────────────────────────────────────────
-      function ensureAudio() {
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
-          return;
-        }
-        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch(e) {}
-      }
-
-      function playTone(freq, type, gainVal, duration, freqEnd, delay = 0) {
-        if (!soundEnabled || !audioCtx) return;
-        const now = audioCtx.currentTime + delay;
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.type = type; osc.frequency.setValueAtTime(freq, now);
-        if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + duration * 0.8);
-        gain.gain.setValueAtTime(gainVal, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
-        osc.start(now); osc.stop(now + duration + 0.01);
-      }
-
-      function playMove() {
-        playTone(280, 'sine', 0.10, 0.10, 140);
-      }
-
-      function playMerge(value) {
-        const base = Math.min(800, 300 + Math.log2(value || 2) * 65);
-        playTone(base, 'triangle', 0.14, 0.22, base * 1.42);
-        playTone(base * 1.26, 'sine', 0.07, 0.18, base * 1.58, 0.04);
-      }
-
-      function playSpawn() {
-        playTone(520, 'sine', 0.07, 0.09, 680);
-      }
-
-      function playBlocked() {
-        playTone(90, 'sawtooth', 0.10, 0.14);
-        playTone(70, 'sawtooth', 0.06, 0.12, null, 0.05);
-      }
-
-      function playMilestone(value) {
-        const freqs = value >= 4096
-          ? [523, 659, 784, 1047, 1319]
-          : [523, 659, 784, 1047];
-        freqs.forEach((f, i) => {
-          playTone(f, 'triangle', 0.16, 0.4, null, i * 0.1);
-        });
-      }
-
-      function playGameOver() {
-        [380, 300, 220, 160].forEach((f, i) => playTone(f, 'sawtooth', 0.12, 0.28, null, i * 0.14));
-      }
-
-      // ─── Save / Load ─────────────────────────────────────────────────────────
-      function saveGame() {
-        if (!tiles || tiles.size === 0) return;
-        try {
-          const cells = [];
-          for (const t of tiles.values()) cells.push({ v: t.value, x: t.x, y: t.y, z: t.z });
-          localStorage.setItem(SAVE_KEY, JSON.stringify({
-            ver: 3, cells, score, won,
-            du: deleteUses, su: swapUses,
-            nds: nextDeleteScore, nss: nextSwapScore,
-            rm: [...reachedMilestones]
-          }));
-          showSaveIndicator();
-        } catch(e) {}
-      }
-
-      function loadSave() {
-        try {
-          const raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return false;
-          const d = JSON.parse(raw);
-          if (d.ver !== 3 || !Array.isArray(d.cells) || !d.cells.length) return false;
-
-          grid = createEmptyGrid();
-          tiles = new Map(); tileSeq = 1;
-          score = d.score || 0; won = !!d.won;
-          gameOver = false; busy = false; animations = [];
-          activePower = null; swapFirstId = null;
-          deleteUses = d.du || 0; swapUses = d.su || 0;
-          nextDeleteScore = d.nds || DELETE_UNLOCK;
-          nextSwapScore = d.nss || SWAP_UNLOCK;
-          reachedMilestones = new Set(d.rm || []);
-          clearGroup(tileGroup);
-
-          for (const c of d.cells) {
-            if (c.x >= 0 && c.x < SIZE && c.y >= 0 && c.y < SIZE && c.z >= 0 && c.z < SIZE)
-              createTile(c.v, c.x, c.y, c.z, false);
-          }
-
-          if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); }
-          gameOver = isGameOver();
-          return true;
-        } catch(e) { return false; }
-      }
-
-      function showSaveIndicator() {
-        el.saveIndicator.classList.add('show');
-        clearTimeout(saveIndicatorTimer);
-        saveIndicatorTimer = window.setTimeout(() => el.saveIndicator.classList.remove('show'), 1200);
-      }
-
-      // ─── Game Logic ──────────────────────────────────────────────────────────
-      function newGame(silent = false) {
-        restartPending = false;
-        clearTimeout(restartPendingTimer);
-        el.restartBtn.classList.remove('pending');
-
-        grid = createEmptyGrid();
-        tiles = new Map(); tileSeq = 1;
-        score = 0; won = false; gameOver = false; busy = false;
-        animations = []; activePower = null; swapFirstId = null;
-        deleteUses = 0; swapUses = 0;
-        nextDeleteScore = DELETE_UNLOCK; nextSwapScore = SWAP_UNLOCK;
-        reachedMilestones = new Set();
-        clearGroup(tileGroup);
-        addRandomTile(true); addRandomTile(true);
-        updateUI();
-        if (!silent) showMessage('新しいゲームを開始しました。スワイプONで直感操作が使えます。');
-        wakeUI();
-        saveGame();
-      }
-
-      function createEmptyGrid() {
-        return Array.from({ length: SIZE }, () => Array.from({ length: SIZE }, () => Array(SIZE).fill(null)));
-      }
-
-      function cellPosition(x, y, z) {
-        const o = (SIZE - 1) / 2;
-        return new THREE.Vector3((x - o) * GAP, (y - o) * GAP, (z - o) * GAP);
-      }
-
-      function getEmptyCells() {
-        const cells = [];
-        for (let x = 0; x < SIZE; x++) for (let y = 0; y < SIZE; y++) for (let z = 0; z < SIZE; z++)
-          if (!grid[x][y][z]) cells.push({ x, y, z });
-        return cells;
-      }
-
-      function addRandomTile(spawnAnim = true) {
-        const cells = getEmptyCells();
-        if (!cells.length) return false;
-        const c = cells[Math.floor(Math.random() * cells.length)];
-        createTile(Math.random() < 0.9 ? 2 : 4, c.x, c.y, c.z, spawnAnim);
-        return true;
-      }
-
-      function createTile(value, x, y, z, spawnAnim = true) {
-        const id = 't' + tileSeq++;
-        const mesh = makeTileMesh(value, id);
-        mesh.position.copy(cellPosition(x, y, z));
-        if (spawnAnim) { mesh.scale.setScalar(0.05); }
-        tileGroup.add(mesh);
-        const tile = { id, value, x, y, z, mesh };
-        tiles.set(id, tile);
-        grid[x][y][z] = id;
-        if (spawnAnim) {
-          animations.push({ type: 'spawn', id, elapsed: 0, duration: SPAWN_MS });
-          playSpawn();
-        }
-        return tile;
-      }
-
-      function makeTileMesh(value, id) {
-        const group = new THREE.Group();
-        group.userData.tileId = id;
-
-        const box = new THREE.Mesh(
-          new THREE.BoxGeometry(TILE_SIZE, TILE_SIZE, TILE_SIZE),
-          new THREE.MeshPhongMaterial({ color: getTileColor(value), shininess: 70, specular: 0x333333, emissive: 0x060606 })
-        );
-        box.userData.tileId = id; group.add(box); group.userData.box = box;
-
-        const edges = new THREE.LineSegments(
-          new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE_SIZE, TILE_SIZE, TILE_SIZE)),
-          new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.22 })
-        );
-        edges.userData.tileId = id; group.add(edges); group.userData.edges = edges;
-
-        const glow = new THREE.Mesh(
-          new THREE.BoxGeometry(TILE_SIZE * 1.08, TILE_SIZE * 1.08, TILE_SIZE * 1.08),
-          new THREE.MeshBasicMaterial({ color: getTileColor(value), transparent: true, opacity: 0.08, depthWrite: false })
-        );
-        glow.userData.tileId = id; group.add(glow); group.userData.glow = glow;
-
-        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: createTextTexture(value), transparent: true, depthTest: false }));
-        sprite.scale.set(1.22, 1.22, 1.22); sprite.userData.tileId = id;
-        group.add(sprite); group.userData.sprite = sprite;
-
-        return group;
-      }
-
-      function createTextTexture(value) {
-        const canvas = document.createElement('canvas');
-        canvas.width = 384; canvas.height = 384;
-        const ctx = canvas.getContext('2d');
-        ctx.clearRect(0, 0, 384, 384);
-        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-        const str = String(value);
-        let fs = 168;
-        if (str.length === 4) fs = 122;
-        if (str.length === 5) fs = 96;
-        if (str.length >= 6) fs = 76;
-        ctx.shadowColor = value >= 128 ? 'rgba(255,255,255,0.55)' : 'rgba(0,0,0,0.25)';
-        ctx.shadowBlur = value >= 128 ? 18 : 8;
-        ctx.fillStyle = value <= 4 ? '#273044' : '#ffffff';
-        ctx.font = '950 ' + fs + 'px Arial, sans-serif';
-        ctx.fillText(str, 192, 200);
-        const tex = new THREE.CanvasTexture(canvas);
-        tex.colorSpace = THREE.SRGBColorSpace; tex.needsUpdate = true;
-        return tex;
-      }
-
-      function getTileColor(value) {
-        if (tilePalette[value]) return tilePalette[value];
-        const lvl = Math.floor(Math.log2(value)) % milestoneColors.length;
-        return milestoneColors[lvl];
-      }
-
-      function updateTileValue(tile, value) {
-        tile.value = value;
-        const color = getTileColor(value);
-        const box = tile.mesh.userData.box;
-        const glow = tile.mesh.userData.glow;
-        const sprite = tile.mesh.userData.sprite;
-        if (box?.material) { box.material.color.setHex(color); box.material.emissive.setHex(value >= 2048 ? 0x17120a : 0x060606); }
-        if (glow?.material) { glow.material.color.setHex(color); glow.material.opacity = value >= 128 ? 0.16 : 0.08; }
-        if (sprite?.material) {
-          if (sprite.material.map) sprite.material.map.dispose();
-          sprite.material.map = createTextTexture(value);
-          sprite.material.needsUpdate = true;
+  // ════════════════════════════════════════════════════════════════════════
+  // GHOST PREVIEW
+  // ════════════════════════════════════════════════════════════════════════
+  function simulateMove(dirName){
+    const dir=DIRS[dirName],lines=getLines(dir),events=[];
+    for(const line of lines){
+      const slots=[];
+      for(const c of line){
+        const id=grid[c.x][c.y][c.z];if(!id)continue;
+        const tile=tiles.get(id),last=slots[slots.length-1];
+        if(last&&!last.merged&&last.value===tile.value){
+          const tgt=line[slots.length-1];last.merged=true;
+          events.push({id,toCoord:tgt,willVanish:true});
+          const surv=events.find(e=>e.id===last.id&&!e.willVanish);
+          if(surv)surv.isMergeTarget=true;
+        }else{
+          const tgt=line[slots.length];slots.push({id,value:tile.value,merged:false});
+          events.push({id,toCoord:tgt,willVanish:false,isMergeTarget:false});
         }
       }
-
-      function getLines(dir) {
-        const lines = [];
-        if (dir.axis === 'x') {
-          for (let y = 0; y < SIZE; y++) for (let z = 0; z < SIZE; z++) {
-            const line = [];
-            if (dir.sign === -1) for (let x = 0; x < SIZE; x++) line.push({ x, y, z });
-            else for (let x = SIZE - 1; x >= 0; x--) line.push({ x, y, z });
-            lines.push(line);
-          }
-        }
-        if (dir.axis === 'y') {
-          for (let x = 0; x < SIZE; x++) for (let z = 0; z < SIZE; z++) {
-            const line = [];
-            if (dir.sign === -1) for (let y = 0; y < SIZE; y++) line.push({ x, y, z });
-            else for (let y = SIZE - 1; y >= 0; y--) line.push({ x, y, z });
-            lines.push(line);
-          }
-        }
-        if (dir.axis === 'z') {
-          for (let x = 0; x < SIZE; x++) for (let y = 0; y < SIZE; y++) {
-            const line = [];
-            if (dir.sign === -1) for (let z = 0; z < SIZE; z++) line.push({ x, y, z });
-            else for (let z = SIZE - 1; z >= 0; z--) line.push({ x, y, z });
-            lines.push(line);
-          }
-        }
-        return lines;
+    }
+    return events;
+  }
+  function showGhostPreview(dirName){
+    clearGhosts();if(busy)return;
+    const events=simulateMove(dirName);
+    const gBG=new THREE.BoxGeometry(TILE_SIZE*.88,TILE_SIZE*.88,TILE_SIZE*.88);
+    for(const ev of events){
+      const tile=tiles.get(ev.id);if(!tile)continue;
+      const toPos=cellPos(ev.toCoord.x,ev.toCoord.y,ev.toCoord.z);
+      if(tile.mesh.position.distanceTo(toPos)<.05)continue;
+      const isMerge=ev.isMergeTarget;
+      const color=isMerge?0xffd700:getTileColor(tile.value);
+      const opacity=isMerge?.52:(ev.willVanish?.16:.28);
+      const gMesh=new THREE.Mesh(gBG,new THREE.MeshBasicMaterial({color,transparent:true,opacity,depthWrite:false}));
+      gMesh.position.copy(toPos);ghostGroup.add(gMesh);ghostMeshes.push(gMesh);
+      if(!ev.willVanish){
+        const lG=new THREE.BufferGeometry().setFromPoints([tile.mesh.position.clone(),toPos]);
+        const lM=new THREE.Line(lG,new THREE.LineBasicMaterial({color:isMerge?0xffd700:0x7fb1ff,transparent:true,opacity:.32}));
+        ghostGroup.add(lM);ghostMeshes.push(lM);
       }
+    }
+  }
+  function clearGhosts(){
+    for(const m of ghostMeshes){ghostGroup.remove(m);if(m.geometry)m.geometry.dispose();if(m.material)m.material.dispose();}
+    ghostMeshes=[];lastGhostDir=null;
+  }
 
-      function move(dirName) {
-        if (busy) return;
-        if (activePower) { setPower(null); showMessage('特殊操作を解除して移動しました。'); }
-        if (gameOver && getAvailablePowerCount() === 0) return;
+  // ════════════════════════════════════════════════════════════════════════
+  // GAME LOGIC
+  // ════════════════════════════════════════════════════════════════════════
+  function newGame(silent=false){
+    restartPending=false;clearTimeout(restartTimer);el.restartBtn.classList.remove('pending');
+    grid=mkGrid();tiles=new Map();tileSeq=1;score=0;gameOver=false;busy=false;
+    animations=[];undoStack=[];activePower=null;swapFirstId=null;
+    deleteUses=0;nextDeleteScore=DELETE_UNLOCK;swapUses=0;nextSwapScore=SWAP_UNLOCK;
+    undoUses=0;nextUndoScore=UNDO_UNLOCK;bigDropUses=0;nextDropScore=DROP_UNLOCK;
+    reachedMilestones=new Set();comboCount=0;comboMultiplier=1;
+    clearGroup(tileGroup);clearGhosts();
+    addRandomTile(true);addRandomTile(true);
+    updateUI();if(!silent)showMessage('新しいゲームを開始しました。');wakeUI();saveGame();
+  }
+  const mkGrid=()=>Array.from({length:SIZE},()=>Array.from({length:SIZE},()=>Array(SIZE).fill(null)));
+  function getEmpty(){const c=[];for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++)for(let z=0;z<SIZE;z++)if(!grid[x][y][z])c.push({x,y,z});return c;}
+  function addRandomTile(anim=true){const c=getEmpty();if(!c.length)return false;const r=c[Math.floor(Math.random()*c.length)];createTile(Math.random()<.9?2:4,r.x,r.y,r.z,anim);return true;}
 
-        const dir = DIRS[dirName];
-        const oldGrid = cloneGrid(grid);
-        const newGrid = createEmptyGrid();
-        const lines = getLines(dir);
-        const moveEvents = [], removeIds = [], valueUpdates = [];
-        let moved = false, gained = 0, mergedValue = 0;
+  function createTile(value,x,y,z,spawnAnim=true){
+    const id='t'+tileSeq++;const mesh=makeTileMesh(value,id);mesh.position.copy(cellPos(x,y,z));
+    if(spawnAnim)mesh.scale.setScalar(.05);tileGroup.add(mesh);
+    const tile={id,value,x,y,z,mesh};tiles.set(id,tile);grid[x][y][z]=id;
+    if(spawnAnim){animations.push({type:'spawn',id,elapsed:0,duration:SPAWN_MS});snd.spawn();}
+    return tile;
+  }
 
-        for (const line of lines) {
-          const slots = [];
-          for (const c of line) {
-            const id = oldGrid[c.x][c.y][c.z];
-            if (!id) continue;
-            const tile = tiles.get(id);
-            const last = slots[slots.length - 1];
-            if (last && !last.merged && last.value === tile.value) {
-              const targetCoord = line[slots.length - 1];
-              last.value *= 2; last.merged = true;
-              gained += last.value; mergedValue = Math.max(mergedValue, last.value);
-              moveEvents.push({ id, to: targetCoord, mergeInto: last.id });
-              removeIds.push(id);
-              valueUpdates.push({ id: last.id, value: last.value });
-              moved = true;
-            } else {
-              const targetIndex = slots.length;
-              const targetCoord = line[targetIndex];
-              slots.push({ id, value: tile.value, merged: false });
-              newGrid[targetCoord.x][targetCoord.y][targetCoord.z] = id;
-              moveEvents.push({ id, to: targetCoord, mergeInto: null });
-              if (tile.x !== targetCoord.x || tile.y !== targetCoord.y || tile.z !== targetCoord.z) moved = true;
-            }
-          }
-        }
+  function makeTileMesh(value,id){
+    const g=new THREE.Group();g.userData.tileId=id;
+    const box=new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE,TILE_SIZE,TILE_SIZE),new THREE.MeshPhongMaterial({color:getTileColor(value),shininess:70,specular:0x333333,emissive:0x060606}));
+    box.userData.tileId=id;g.add(box);g.userData.box=box;
+    const edges=new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(TILE_SIZE,TILE_SIZE,TILE_SIZE)),new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.22}));
+    edges.userData.tileId=id;g.add(edges);g.userData.edges=edges;
+    const glow=new THREE.Mesh(new THREE.BoxGeometry(TILE_SIZE*1.08,TILE_SIZE*1.08,TILE_SIZE*1.08),new THREE.MeshBasicMaterial({color:getTileColor(value),transparent:true,opacity:.08,depthWrite:false}));
+    glow.userData.tileId=id;g.add(glow);g.userData.glow=glow;
+    const sprite=new THREE.Sprite(new THREE.SpriteMaterial({map:mkTex(value),transparent:true,depthTest:false}));
+    sprite.scale.set(1.22,1.22,1.22);sprite.userData.tileId=id;g.add(sprite);g.userData.sprite=sprite;
+    return g;
+  }
+  function mkTex(value){
+    const c=document.createElement('canvas');c.width=c.height=384;const ctx=c.getContext('2d');
+    ctx.clearRect(0,0,384,384);ctx.textAlign='center';ctx.textBaseline='middle';
+    const s=String(value);let fs=168;if(s.length===4)fs=120;if(s.length===5)fs=96;if(s.length>=6)fs=76;
+    ctx.shadowColor=value>=128?'rgba(255,255,255,.55)':'rgba(0,0,0,.25)';ctx.shadowBlur=value>=128?18:8;
+    ctx.fillStyle=value<=4?'#273044':'#ffffff';ctx.font=`950 ${fs}px Arial,sans-serif`;ctx.fillText(s,192,200);
+    const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.needsUpdate=true;return t;
+  }
+  function getTileColor(v){return tilePalette[v]||cycleColors[Math.floor(Math.log2(v))%cycleColors.length];}
+  function updateTileVis(tile,value){
+    tile.value=value;const color=getTileColor(value);
+    const box=tile.mesh.userData.box,glow=tile.mesh.userData.glow,spr=tile.mesh.userData.sprite;
+    if(box?.material){box.material.color.setHex(color);box.material.emissive.setHex(value>=2048?0x17120a:0x060606);}
+    if(glow?.material){glow.material.color.setHex(color);glow.material.opacity=value>=128?.16:.08;}
+    if(spr?.material){if(spr.material.map)spr.material.map.dispose();spr.material.map=mkTex(value);spr.material.needsUpdate=true;}
+  }
 
-        if (!moved) { pulseBoard(); playBlocked(); showMessage(dir.label + 'には動かせません。'); return; }
+  function getLines(dir){
+    const lines=[];
+    if(dir.axis==='x'){for(let y=0;y<SIZE;y++)for(let z=0;z<SIZE;z++){const l=[];if(dir.sign===-1)for(let x=0;x<SIZE;x++)l.push({x,y,z});else for(let x=SIZE-1;x>=0;x--)l.push({x,y,z});lines.push(l);}}
+    if(dir.axis==='y'){for(let x=0;x<SIZE;x++)for(let z=0;z<SIZE;z++){const l=[];if(dir.sign===-1)for(let y=0;y<SIZE;y++)l.push({x,y,z});else for(let y=SIZE-1;y>=0;y--)l.push({x,y,z});lines.push(l);}}
+    if(dir.axis==='z'){for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++){const l=[];if(dir.sign===-1)for(let z=0;z<SIZE;z++)l.push({x,y,z});else for(let z=SIZE-1;z>=0;z--)l.push({x,y,z});lines.push(l);}}
+    return lines;
+  }
 
-        playMove();
-        busy = true;
-        score += gained;
-        if (score > best) { best = score; localStorage.setItem(BEST_KEY, best); }
-
-        for (const ev of moveEvents) {
-          const tile = tiles.get(ev.id);
-          if (!tile) continue;
-          const from = tile.mesh.position.clone();
-          const to = cellPosition(ev.to.x, ev.to.y, ev.to.z);
-          animations.push({ type: 'move', id: ev.id, from, to, elapsed: 0, duration: MOVE_MS });
-          tile.x = ev.to.x; tile.y = ev.to.y; tile.z = ev.to.z;
-        }
-
-        grid = newGrid;
-        updateUI();
-
-        window.setTimeout(() => {
-          for (const upd of valueUpdates) {
-            const tile = tiles.get(upd.id);
-            if (tile) {
-              updateTileValue(tile, upd.value);
-              animations.push({ type: 'mergePulse', id: upd.id, elapsed: 0, duration: MERGE_MS });
-            }
-          }
-          if (mergedValue > 0) playMerge(mergedValue);
-          for (const id of removeIds) removeTile(id);
-
-          const newTileAdded = addRandomTile(true);
-          checkPowerAwards();
-          const highest = getHighestTile();
-          let msg = dir.label + 'へ移動しました。';
-          let msgClass = '';
-
-          // Milestone checks (infinite play)
-          for (const milestone of MILESTONES) {
-            if (highest >= milestone && !reachedMilestones.has(milestone)) {
-              reachedMilestones.add(milestone);
-              msg = milestone.toLocaleString() + ' 達成！さらに続けられます！';
-              msgClass = 'win';
-              playMilestone(milestone);
-              triggerMilestoneFlash();
-            }
-          }
-
-          if (isGameOver()) {
-            gameOver = true;
-            if (getAvailablePowerCount() > 0) {
-              msg = '通常移動は詰みです。特殊操作で復活できるかも。';
-              msgClass = '';
-            } else {
-              msg = 'ゲームオーバー！ ↺ボタンで再開できます。';
-              msgClass = 'gameover';
-              playGameOver();
-            }
-          } else {
-            gameOver = false;
-          }
-          if (!newTileAdded) gameOver = isGameOver();
-
-          updateUI();
-          showMessage(msg, msgClass);
-          saveGame();
-          busy = false;
-        }, MOVE_MS + 20);
-      }
-
-      function triggerMilestoneFlash() {
-        el.milestoneFlash.classList.add('show');
-        setTimeout(() => el.milestoneFlash.classList.remove('show'), 500);
-        setTimeout(() => {
-          el.milestoneFlash.classList.add('show');
-          setTimeout(() => el.milestoneFlash.classList.remove('show'), 300);
-        }, 600);
-      }
-
-      function cloneGrid(src) { return src.map(l => l.map(r => r.slice())); }
-
-      function removeTile(id) {
-        const tile = tiles.get(id);
-        if (!tile) return;
-        tileGroup.remove(tile.mesh);
-        disposeObject(tile.mesh);
-        tiles.delete(id);
-      }
-
-      function isGameOver() {
-        if (getEmptyCells().length > 0) return false;
-        for (let x = 0; x < SIZE; x++) for (let y = 0; y < SIZE; y++) for (let z = 0; z < SIZE; z++) {
-          const id = grid[x][y][z];
-          if (!id) return false;
-          if (x + 1 < SIZE && sameValue(id, grid[x+1][y][z])) return false;
-          if (y + 1 < SIZE && sameValue(id, grid[x][y+1][z])) return false;
-          if (z + 1 < SIZE && sameValue(id, grid[x][y][z+1])) return false;
-          if (!tiles.get(id)?.value) return false;
-        }
-        return true;
-      }
-
-      function sameValue(idA, idB) {
-        if (!idA || !idB) return false;
-        return tiles.get(idA)?.value === tiles.get(idB)?.value;
-      }
-
-      function getHighestTile() {
-        let max = 0;
-        for (const t of tiles.values()) if (t.value > max) max = t.value;
-        return max;
-      }
-
-      function getAvailablePowerCount() { return deleteUses + swapUses; }
-
-      function checkPowerAwards() {
-        const msgs = [];
-        while (score >= nextDeleteScore) {
-          if (deleteUses < DELETE_MAX) { deleteUses++; msgs.push('数字消去 +1'); }
-          nextDeleteScore += DELETE_STEP;
-        }
-        while (score >= nextSwapScore) {
-          if (swapUses < SWAP_MAX) { swapUses++; msgs.push('場所入替 +1'); }
-          nextSwapScore += SWAP_STEP;
-        }
-        if (msgs.length) showMessage('特殊操作回復：' + msgs.join(' / '));
-      }
-
-      // ─── Powers ──────────────────────────────────────────────────────────────
-      function togglePower(type) {
-        wakeUI();
-        if (busy) return;
-        if (type === 'delete' && deleteUses <= 0) {
-          showMessage('数字消去はまだ使えません。' + nextDeleteScore + '点で回復します。'); return;
-        }
-        if (type === 'swap' && swapUses <= 0) {
-          showMessage('場所入替はまだ使えません。' + nextSwapScore + '点で回復します。'); return;
-        }
-        setPower(activePower === type ? null : type);
-      }
-
-      function setPower(type) {
-        activePower = type; swapFirstId = null;
-        el.deleteBtn.classList.toggle('active', type === 'delete');
-        el.swapBtn.classList.toggle('active', type === 'swap');
-        el.powerDock.classList.toggle('activeMode', !!type);
-        el.selectionRing.style.display = 'none';
-        clearTileSelections();
-        if (type === 'delete') showMessage('消したいタイルをタップしてください。');
-        if (type === 'swap') showMessage('入れ替えたい1つ目のタイルをタップしてください。');
-        if (!type) showMessage('特殊操作を解除しました。');
-      }
-
-      function handleCanvasTap(e) {
-        if (!activePower || busy) return;
-        const id = pickTileId(e.clientX, e.clientY);
-        if (!id) { showMessage('タイルをタップしてください。'); return; }
-        if (activePower === 'delete') useDelete(id);
-        else if (activePower === 'swap') useSwap(id, e.clientX, e.clientY);
-      }
-
-      function pickTileId(clientX, clientY) {
-        const rect = renderer.domElement.getBoundingClientRect();
-        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
-        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
-        raycaster.setFromCamera(pointer, camera);
-        const objects = [];
-        for (const t of tiles.values()) { if (t.mesh.userData.box) objects.push(t.mesh.userData.box); }
-        const hits = raycaster.intersectObjects(objects, false);
-        return hits.length ? hits[0].object.userData.tileId || null : null;
-      }
-
-      function useDelete(id) {
-        const tile = tiles.get(id);
-        if (!tile || deleteUses <= 0) return;
-        grid[tile.x][tile.y][tile.z] = null; deleteUses--;
-        animations.push({ type: 'delete', id, elapsed: 0, duration: 210 });
-        window.setTimeout(() => removeTile(id), 210);
-        gameOver = isGameOver();
-        setPower(deleteUses > 0 ? 'delete' : null);
-        updateUI();
-        showMessage('タイルを1つ消去しました。');
-        saveGame();
-      }
-
-      function useSwap(id, clientX, clientY) {
-        if (swapUses <= 0) return;
-        if (!swapFirstId) {
-          swapFirstId = id; markTileSelected(id, true); moveSelectionRing(clientX, clientY);
-          showMessage('2つ目のタイルをタップしてください。'); return;
-        }
-        if (swapFirstId === id) {
-          markTileSelected(id, false); swapFirstId = null; el.selectionRing.style.display = 'none';
-          showMessage('選択を解除しました。別のタイルを選んでください。'); return;
-        }
-        const a = tiles.get(swapFirstId), b = tiles.get(id);
-        if (!a || !b) return;
-        const ax = a.x, ay = a.y, az = a.z, bx = b.x, by = b.y, bz = b.z;
-        grid[ax][ay][az] = b.id; grid[bx][by][bz] = a.id;
-        a.x = bx; a.y = by; a.z = bz;
-        b.x = ax; b.y = ay; b.z = az;
-        const aFrom = a.mesh.position.clone(), bFrom = b.mesh.position.clone();
-        const aTo = cellPosition(a.x, a.y, a.z), bTo = cellPosition(b.x, b.y, b.z);
-        animations.push({ type: 'move', id: a.id, from: aFrom, to: aTo, elapsed: 0, duration: 260 });
-        animations.push({ type: 'move', id: b.id, from: bFrom, to: bTo, elapsed: 0, duration: 260 });
-        animations.push({ type: 'mergePulse', id: a.id, elapsed: 0, duration: 260 });
-        animations.push({ type: 'mergePulse', id: b.id, elapsed: 0, duration: 260 });
-        swapUses--;
-        clearTileSelections(); swapFirstId = null; el.selectionRing.style.display = 'none';
-        gameOver = isGameOver();
-        setPower(swapUses > 0 ? 'swap' : null);
-        updateUI();
-        showMessage('2つのタイルを入れ替えました。');
-        saveGame();
-      }
-
-      function markTileSelected(id, selected) {
-        const tile = tiles.get(id); if (!tile) return;
-        const edges = tile.mesh.userData.edges, glow = tile.mesh.userData.glow;
-        if (edges?.material) { edges.material.color.setHex(selected ? 0xffc857 : 0xffffff); edges.material.opacity = selected ? 0.95 : 0.22; }
-        if (glow?.material) glow.material.opacity = selected ? 0.34 : (tile.value >= 128 ? 0.16 : 0.08);
-      }
-
-      function clearTileSelections() { for (const t of tiles.values()) markTileSelected(t.id, false); }
-
-      function moveSelectionRing(x, y) {
-        el.selectionRing.style.display = 'block';
-        el.selectionRing.style.left = x + 'px';
-        el.selectionRing.style.top = y + 'px';
-      }
-
-      function pulseBoard() {
-        const start = performance.now();
-        const tick = () => {
-          const t = Math.min(1, (performance.now() - start) / 160);
-          boardGroup.scale.setScalar(1 + Math.sin(t * Math.PI) * 0.012);
-          if (t < 1) requestAnimationFrame(tick); else boardGroup.scale.setScalar(1);
-        };
-        tick();
-      }
-
-      // ─── UI Update ───────────────────────────────────────────────────────────
-      function updateUI() {
-        el.score.textContent = score.toLocaleString();
-        el.best.textContent = best.toLocaleString();
-        el.highest.textContent = getHighestTile().toLocaleString();
-        el.deleteCount.textContent = deleteUses;
-        el.swapCount.textContent = swapUses;
-        el.deleteBtn.disabled = deleteUses <= 0;
-        el.swapBtn.disabled = swapUses <= 0;
-        el.deleteInfo.textContent = deleteUses > 0 ? 'タイルを1つ消す' : nextDeleteScore + '点で回復';
-        el.swapInfo.textContent = swapUses > 0 ? '2つの場所を交換' : nextSwapScore + '点で回復';
-        el.powerHint.textContent = '消去' + deleteUses + ' / 入替' + swapUses;
-      }
-
-      function showMessage(text, cls = '') {
-        if (!text) return;
-        el.message.textContent = text;
-        el.message.className = 'glass' + (cls ? ' ' + cls : '');
-        el.message.classList.add('show');
-        clearTimeout(messageTimer);
-        messageTimer = window.setTimeout(() => {
-          el.message.classList.remove('show');
-        }, 2800);
-      }
-
-      function wakeUI() {
-        if (hudHidden) return;
-        el.topHud.classList.remove('quiet');
-        el.powerDock.classList.remove('quiet');
-        el.controlsDock.classList.remove('quiet');
-        clearTimeout(quietTimer);
-        quietTimer = window.setTimeout(() => {
-          el.topHud.classList.add('quiet');
-          el.powerDock.classList.add('quiet');
-          el.controlsDock.classList.add('quiet');
-        }, 3800);
-      }
-
-      // ─── Input ───────────────────────────────────────────────────────────────
-      function setupInput() {
-        window.addEventListener('resize', onResize);
-
-        document.addEventListener('keydown', e => {
-          const key = e.key.toLowerCase();
-          const map = { a:'left', d:'right', q:'up', e:'down', w:'back', s:'front',
-                        arrowleft:'left', arrowright:'right', arrowup:'back', arrowdown:'front' };
-          if (map[key]) { e.preventDefault(); move(map[key]); }
-          else if (key === 'r') newGame();
-          else if (key === 'f') toggleFullscreen();
-        });
-
-        document.querySelectorAll('.dirBtn[data-dir]').forEach(btn => {
-          btn.addEventListener('pointerdown', e => { e.preventDefault(); wakeUI(); move(btn.dataset.dir); });
-        });
-
-        // Restart with double-tap confirmation
-        el.restartBtn.addEventListener('click', () => {
-          wakeUI();
-          if (restartPending) {
-            clearTimeout(restartPendingTimer);
-            restartPending = false;
-            el.restartBtn.classList.remove('pending');
-            newGame();
-          } else {
-            restartPending = true;
-            el.restartBtn.classList.add('pending');
-            showMessage('もう一度↺をタップで新規ゲーム開始。キャンセルは別の操作で。');
-            restartPendingTimer = window.setTimeout(() => {
-              restartPending = false;
-              el.restartBtn.classList.remove('pending');
-            }, 2500);
-          }
-        });
-
-        el.resetViewBtn.addEventListener('click', () => { wakeUI(); resetView(); });
-        el.autoRotateBtn.addEventListener('click', () => {
-          wakeUI(); autoRotate = !autoRotate;
-          el.autoRotateBtn.textContent = autoRotate ? '回転OFF' : '回転ON';
-          showMessage(autoRotate ? '自動回転オン。' : '自動回転オフ。');
-        });
-
-        el.swipeModeBtn.addEventListener('click', () => {
-          wakeUI(); swipeMode = !swipeMode;
-          el.swipeModeBtn.textContent = swipeMode ? 'フリー' : 'スワイプ';
-          el.swipeModeBtn.classList.toggle('swipeActive', swipeMode);
-          el.swipeBadge.style.display = swipeMode ? 'inline-block' : 'none';
-          el.dpad.classList.toggle('swipeMode', swipeMode);
-          showMessage(swipeMode
-            ? 'スワイプモード：左右上下にスワイプで移動。奥/手前はボタン。2本指で視点回転。'
-            : 'フリーモード：1本指ドラッグで視点回転。');
-        });
-
-        el.soundBtn.addEventListener('click', () => {
-          wakeUI(); soundEnabled = !soundEnabled;
-          el.soundBtn.textContent = soundEnabled ? '🔊' : '🔇';
-          el.soundBtn.classList.toggle('muted', !soundEnabled);
-          showMessage(soundEnabled ? '効果音をオンにしました。' : '効果音をオフにしました。');
-        });
-
-        el.fullscreenBtn.addEventListener('click', () => { wakeUI(); toggleFullscreen(); });
-        el.helpBtn.addEventListener('click', () => { wakeUI(); el.helpPanel.classList.add('show'); });
-        el.closeHelpBtn.addEventListener('click', () => { el.helpPanel.classList.remove('show'); wakeUI(); });
-        el.helpPanel.addEventListener('click', e => { if (e.target === el.helpPanel) el.helpPanel.classList.remove('show'); });
-
-        el.hideHudBtn.addEventListener('click', () => {
-          hudHidden = !hudHidden;
-          if (hudHidden) {
-            el.topHud.classList.add('quiet'); el.powerDock.classList.add('quiet'); el.controlsDock.classList.add('quiet');
-            showMessage('UIを薄くしました。もう一度押すと戻ります。');
-          } else {
-            wakeUI(); showMessage('UIを表示しました。');
-          }
-        });
-
-        el.collapseControls.addEventListener('click', () => { el.controlsDock.classList.add('collapsed'); wakeUI(); });
-        el.toggleControls.addEventListener('click', () => { el.controlsDock.classList.remove('collapsed'); wakeUI(); });
-        el.deleteBtn.addEventListener('click', () => togglePower('delete'));
-        el.swapBtn.addEventListener('click', () => togglePower('swap'));
-
-        const canvas = renderer.domElement;
-        canvas.addEventListener('pointerdown', onPointerDown, { passive: false });
-        canvas.addEventListener('pointermove', onPointerMove, { passive: false });
-        canvas.addEventListener('pointerup', onPointerUp, { passive: false });
-        canvas.addEventListener('pointercancel', onPointerCancel, { passive: false });
-        canvas.addEventListener('wheel', onWheel, { passive: false });
-      }
-
-      function onPointerDown(e) {
-        e.preventDefault();
-        wakeUI();
-        ensureAudio();
-        renderer.domElement.setPointerCapture?.(e.pointerId);
-        pinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (pinch.pointers.size === 2) {
-          const pts = Array.from(pinch.pointers.values());
-          pinch.active = true;
-          pinch.startDist = dist2D(pts[0], pts[1]);
-          pinch.startCameraLen = camera.position.length();
-          drag.active = false; return;
-        }
-
-        drag.active = true; drag.moved = false;
-        drag.x = e.clientX; drag.y = e.clientY;
-        drag.startX = e.clientX; drag.startY = e.clientY;
-        drag.dist = 0; drag.pointerId = e.pointerId;
-      }
-
-      function onPointerMove(e) {
-        e.preventDefault();
-        if (pinch.pointers.has(e.pointerId)) pinch.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (pinch.active && pinch.pointers.size >= 2) {
-          const pts = Array.from(pinch.pointers.values());
-          const d = dist2D(pts[0], pts[1]);
-          if (pinch.startDist > 0) {
-            const nextLen = THREE.MathUtils.clamp(pinch.startCameraLen * (pinch.startDist / d), 7, 24);
-            camera.position.setLength(nextLen); camera.lookAt(0, 0, 0);
-          }
-
-          // 2-finger rotation in swipe mode
-          if (swipeMode && pinch.pointers.size === 2) {
-            const vals = Array.from(pinch.pointers.values());
-            const cx = (vals[0].x + vals[1].x) / 2;
-            const cy = (vals[0].y + vals[1].y) / 2;
-            if (pinch._lastCx !== undefined) {
-              boardGroup.rotation.y += (cx - pinch._lastCx) * 0.006;
-              boardGroup.rotation.x += (cy - pinch._lastCy) * 0.006;
-              boardGroup.rotation.x = THREE.MathUtils.clamp(boardGroup.rotation.x, -1.42, 1.42);
-            }
-            pinch._lastCx = cx; pinch._lastCy = cy;
-          }
-          return;
-        }
-
-        if (!drag.active || drag.pointerId !== e.pointerId) return;
-        const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        drag.dist += Math.abs(dx) + Math.abs(dy);
-        if (drag.dist > 8) drag.moved = true;
-
-        // In free mode (or 2-finger swipe mode), single finger rotates board
-        if (!swipeMode) {
-          boardGroup.rotation.y += dx * 0.0085;
-          boardGroup.rotation.x += dy * 0.0085;
-          boardGroup.rotation.x = THREE.MathUtils.clamp(boardGroup.rotation.x, -1.42, 1.42);
-        }
-        // In swipe mode, single finger does NOT rotate (just tracks for direction)
-
-        drag.x = e.clientX; drag.y = e.clientY;
-      }
-
-      function onPointerUp(e) {
-        e.preventDefault();
-        if (pinch.pointers.has(e.pointerId)) {
-          pinch.pointers.delete(e.pointerId);
-          pinch._lastCx = undefined; pinch._lastCy = undefined;
-        }
-        if (pinch.active && pinch.pointers.size < 2) { pinch.active = false; return; }
-
-        if (drag.active && drag.pointerId === e.pointerId) {
-          const wasTap = !drag.moved && drag.dist < 12;
-
-          if (swipeMode && drag.moved && !pinch.active) {
-            // Interpret as game swipe
-            const totalDx = e.clientX - drag.startX;
-            const totalDy = e.clientY - drag.startY;
-            const totalDist = Math.sqrt(totalDx * totalDx + totalDy * totalDy);
-            if (totalDist > SWIPE_THRESHOLD) {
-              if (Math.abs(totalDx) >= Math.abs(totalDy)) {
-                move(totalDx > 0 ? 'right' : 'left');
-              } else {
-                // Y axis: swipe up = move up (y+), swipe down = move down (y-)
-                move(totalDy < 0 ? 'up' : 'down');
-              }
-              drag.active = false; return;
-            }
-          }
-
-          drag.active = false;
-          if (wasTap) handleCanvasTap(e);
+  function move(dirName){
+    if(busy)return;clearGhosts();
+    if(activePower){setPower(null);showMessage('特殊操作を解除して移動しました。');}
+    if(gameOver&&getPowerCount()===0)return;
+    const dir=DIRS[dirName],oldGrid=cloneGrid(grid),newGrid=mkGrid();
+    const moveEvents=[],removeIds=[],valueUpdates=[];
+    let moved=false,gained=0,topMerge=0;
+    for(const line of getLines(dir)){
+      const slots=[];
+      for(const c of line){
+        const id=oldGrid[c.x][c.y][c.z];if(!id)continue;
+        const tile=tiles.get(id),last=slots[slots.length-1];
+        if(last&&!last.merged&&last.value===tile.value){
+          const tgt=line[slots.length-1];last.value*=2;last.merged=true;
+          gained+=last.value;topMerge=Math.max(topMerge,last.value);
+          moveEvents.push({id,to:tgt,mergeInto:last.id});removeIds.push(id);valueUpdates.push({id:last.id,value:last.value});moved=true;
+        }else{
+          const tgt=line[slots.length];slots.push({id,value:tile.value,merged:false});newGrid[tgt.x][tgt.y][tgt.z]=id;
+          moveEvents.push({id,to:tgt,mergeInto:null});
+          if(tile.x!==tgt.x||tile.y!==tgt.y||tile.z!==tgt.z)moved=true;
         }
       }
+    }
+    if(!moved){pulseBoard();snd.blocked();showMessage(dir.label+'には動かせません。');return;}
+    takeSnapshot();snd.move();busy=true;
+    if(gained>0){
+      comboCount++;comboMultiplier=Math.min(4,1+(comboCount-1)*.5);
+      const earned=Math.floor(gained*comboMultiplier);score+=earned;
+      if(comboCount>=2)showCombo(comboCount,comboMultiplier,earned);
+    }else{comboCount=0;comboMultiplier=1;score+=gained;}
+    if(score>best){best=score;localStorage.setItem(BEST_KEY,best);}
+    for(const ev of moveEvents){
+      const t=tiles.get(ev.id);if(!t)continue;
+      const from=t.mesh.position.clone(),to=cellPos(ev.to.x,ev.to.y,ev.to.z);
+      animations.push({type:'move',id:ev.id,from,to,elapsed:0,duration:MOVE_MS});
+      t.x=ev.to.x;t.y=ev.to.y;t.z=ev.to.z;
+    }
+    grid=newGrid;updateUI();
+    setTimeout(()=>{
+      for(const u of valueUpdates){const t=tiles.get(u.id);if(t){updateTileVis(t,u.value);animations.push({type:'mergePulse',id:u.id,elapsed:0,duration:MERGE_MS});}}
+      if(topMerge>0)snd.merge(topMerge);
+      for(const id of removeIds)removeTile(id);
+      addRandomTile(true);checkPowerAwards();
+      const highest=getHighest();let msg='',msgCls='';
+      for(const ms of MILESTONES){if(highest>=ms&&!reachedMilestones.has(ms)){reachedMilestones.add(ms);msg=ms.toLocaleString()+' 達成！さらに続けられます！';msgCls='win';snd.milestone(ms);flashMilestone();}}
+      if(!msg)msg=dir.label+'へ移動しました。';
+      if(isGameOver()){gameOver=true;if(getPowerCount()>0){msg='通常移動が詰まりました。特殊操作を使ってみて！';}else{msg='ゲームオーバー！↺ボタン2回で新規。';msgCls='gameover';snd.gameover();}}else{gameOver=false;}
+      updateUI();showMessage(msg,msgCls);saveGame();busy=false;
+    },MOVE_MS+20);
+  }
 
-      function onPointerCancel(e) {
-        pinch.pointers.delete(e.pointerId); drag.active = false;
-        if (pinch.pointers.size < 2) pinch.active = false;
-        pinch._lastCx = undefined; pinch._lastCy = undefined;
+  function cloneGrid(src){return src.map(l=>l.map(r=>r.slice()));}
+  function removeTile(id){const t=tiles.get(id);if(!t)return;tileGroup.remove(t.mesh);disposeObject(t.mesh);tiles.delete(id);}
+  function isGameOver(){
+    if(getEmpty().length>0)return false;
+    for(let x=0;x<SIZE;x++)for(let y=0;y<SIZE;y++)for(let z=0;z<SIZE;z++){
+      const id=grid[x][y][z];if(!id)return false;
+      if(x+1<SIZE&&sameVal(id,grid[x+1][y][z]))return false;
+      if(y+1<SIZE&&sameVal(id,grid[x][y+1][z]))return false;
+      if(z+1<SIZE&&sameVal(id,grid[x][y][z+1]))return false;
+      if(!tiles.get(id)?.value)return false;
+    }
+    return true;
+  }
+  function sameVal(a,b){return a&&b&&tiles.get(a)?.value===tiles.get(b)?.value;}
+  function getHighest(){let m=0;for(const t of tiles.values())if(t.value>m)m=t.value;return m;}
+  function getPowerCount(){return deleteUses+swapUses+undoUses+bigDropUses;}
+  function checkPowerAwards(){
+    const msgs=[];
+    while(score>=nextDeleteScore){if(deleteUses<DELETE_MAX){deleteUses++;msgs.push('数字消去+1');}nextDeleteScore+=DELETE_STEP;}
+    while(score>=nextSwapScore){if(swapUses<SWAP_MAX){swapUses++;msgs.push('場所入替+1');}nextSwapScore+=SWAP_STEP;}
+    while(score>=nextUndoScore){if(undoUses<UNDO_MAX){undoUses++;msgs.push('1手戻す+1');}nextUndoScore+=UNDO_STEP;}
+    while(score>=nextDropScore){if(bigDropUses<DROP_MAX){bigDropUses++;msgs.push('大数字投下+1');}nextDropScore+=DROP_STEP;}
+    if(msgs.length)showMessage('特殊操作回復：'+msgs.join(' / '));
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // POWERS
+  // ════════════════════════════════════════════════════════════════════════
+  function togglePower(type){
+    wakeUI();if(busy)return;
+    if(type==='undo'){applyUndo();return;}
+    if(type==='bigdrop'){useBigDrop();return;}
+    const uses={delete:deleteUses,swap:swapUses};const next={delete:nextDeleteScore,swap:nextSwapScore};
+    const label={delete:'数字消去',swap:'場所入替'};
+    if(uses[type]<=0){showMessage(label[type]+'はまだ使えません。'+next[type]+'点で回復します。');return;}
+    setPower(activePower===type?null:type);
+  }
+  function setPower(type){
+    activePower=type;swapFirstId=null;
+    el.deleteBtn.classList.toggle('active',type==='delete');el.swapBtn.classList.toggle('active',type==='swap');
+    el.powerDock.classList.toggle('activeMode',!!type);el.selectionRing.style.display='none';clearTileSel();
+    if(type==='delete')showMessage('消したいタイルをタップしてください。');
+    if(type==='swap')showMessage('入れ替えたい1つ目のタイルをタップしてください。');
+    if(!type)showMessage('特殊操作を解除しました。');
+  }
+  function useBigDrop(){
+    if(bigDropUses<=0){showMessage('大数字投下はまだ使えません。'+nextDropScore+'点で回復します。');return;}
+    const empty=getEmpty();if(!empty.length){showMessage('空きマスがありません！');return;}
+    const rnd=Math.random(),value=rnd<.55?256:rnd<.85?512:1024;
+    const c=empty[Math.floor(Math.random()*empty.length)];
+    takeSnapshot();createTile(value,c.x,c.y,c.z,true);bigDropUses--;
+    updateUI();showMessage(value.toLocaleString()+'が盤面に投下！');snd.bigdrop();saveGame();
+  }
+  function handleTap(e){
+    if(!activePower||busy)return;
+    const id=pickTile(e.clientX,e.clientY);if(!id){showMessage('タイルをタップしてください。');return;}
+    if(activePower==='delete')useDelete(id);else if(activePower==='swap')useSwap(id,e.clientX,e.clientY);
+  }
+  function pickTile(cx,cy){
+    const rect=renderer.domElement.getBoundingClientRect();
+    pointer.x=((cx-rect.left)/rect.width)*2-1;pointer.y=-((cy-rect.top)/rect.height)*2+1;
+    raycaster.setFromCamera(pointer,camera);
+    const objs=[];for(const t of tiles.values())if(t.mesh.userData.box)objs.push(t.mesh.userData.box);
+    const hits=raycaster.intersectObjects(objs,false);return hits.length?hits[0].object.userData.tileId||null:null;
+  }
+  function useDelete(id){
+    const t=tiles.get(id);if(!t||deleteUses<=0)return;takeSnapshot();grid[t.x][t.y][t.z]=null;deleteUses--;
+    animations.push({type:'delete',id,elapsed:0,duration:210});setTimeout(()=>removeTile(id),210);
+    gameOver=isGameOver();setPower(deleteUses>0?'delete':null);updateUI();showMessage('タイルを1つ消去しました。');saveGame();
+  }
+  function useSwap(id,cx,cy){
+    if(swapUses<=0)return;
+    if(!swapFirstId){swapFirstId=id;markTileSel(id,true);el.selectionRing.style.display='block';el.selectionRing.style.left=cx+'px';el.selectionRing.style.top=cy+'px';showMessage('2つ目のタイルをタップしてください。');return;}
+    if(swapFirstId===id){markTileSel(id,false);swapFirstId=null;el.selectionRing.style.display='none';showMessage('選択を解除しました。');return;}
+    const a=tiles.get(swapFirstId),b=tiles.get(id);if(!a||!b)return;takeSnapshot();
+    const[ax,ay,az,bx,by,bz]=[a.x,a.y,a.z,b.x,b.y,b.z];
+    grid[ax][ay][az]=b.id;grid[bx][by][bz]=a.id;a.x=bx;a.y=by;a.z=bz;b.x=ax;b.y=ay;b.z=az;
+    const aF=a.mesh.position.clone(),bF=b.mesh.position.clone(),aT=cellPos(a.x,a.y,a.z),bT=cellPos(b.x,b.y,b.z);
+    animations.push({type:'move',id:a.id,from:aF,to:aT,elapsed:0,duration:260});
+    animations.push({type:'move',id:b.id,from:bF,to:bT,elapsed:0,duration:260});
+    animations.push({type:'mergePulse',id:a.id,elapsed:0,duration:260});
+    animations.push({type:'mergePulse',id:b.id,elapsed:0,duration:260});
+    swapUses--;clearTileSel();swapFirstId=null;el.selectionRing.style.display='none';
+    gameOver=isGameOver();setPower(swapUses>0?'swap':null);updateUI();showMessage('2つのタイルを入れ替えました。');saveGame();
+  }
+  function markTileSel(id,sel){const t=tiles.get(id);if(!t)return;const e=t.mesh.userData.edges,g=t.mesh.userData.glow;if(e?.material){e.material.color.setHex(sel?0xffc857:0xffffff);e.material.opacity=sel?.95:.22;}if(g?.material)g.material.opacity=sel?.34:(t.value>=128?.16:.08);}
+  function clearTileSel(){for(const t of tiles.values())markTileSel(t.id,false);}
+
+  // ════════════════════════════════════════════════════════════════════════
+  // UI
+  // ════════════════════════════════════════════════════════════════════════
+  function showCombo(count,mult,earned){
+    const em=count>=6?'🌟':count>=4?'🔥':'✨';
+    el.comboDisplay.textContent=`${em} ${count}コンボ ×${mult.toFixed(1)}  +${earned.toLocaleString()}`;
+    el.comboDisplay.classList.add('show');clearTimeout(comboTimer);comboTimer=setTimeout(()=>el.comboDisplay.classList.remove('show'),1900);
+  }
+  function updateUI(){
+    el.score.textContent=score.toLocaleString();el.best.textContent=best.toLocaleString();el.highest.textContent=getHighest().toLocaleString();
+    el.deleteCount.textContent=deleteUses;el.deleteBtn.disabled=deleteUses<=0;el.deleteInfo.textContent=deleteUses>0?'タイルを1つ消す':nextDeleteScore+'点で回復';
+    el.swapCount.textContent=swapUses;el.swapBtn.disabled=swapUses<=0;el.swapInfo.textContent=swapUses>0?'2マスを交換':nextSwapScore+'点で回復';
+    el.undoCount.textContent=undoUses;el.undoBtn.disabled=undoUses<=0||undoStack.length===0;el.undoInfo.textContent=undoUses>0?`戻せる手 ${undoStack.length}`:nextUndoScore+'点で回復';
+    el.bigDropCount.textContent=bigDropUses;el.bigDropBtn.disabled=bigDropUses<=0;el.bigDropInfo.textContent=bigDropUses>0?'256〜1024を投下':nextDropScore+'点で回復';
+    el.powerHint.textContent=`消${deleteUses} 戻${undoUses} 替${swapUses} 投${bigDropUses}`;
+  }
+  function showMessage(text,cls=''){
+    if(!text)return;el.message.textContent=text;el.message.className='glass'+(cls?' '+cls:'');el.message.classList.add('show');
+    clearTimeout(messageTimer);messageTimer=setTimeout(()=>el.message.classList.remove('show'),2900);
+  }
+  function wakeUI(){
+    if(hudHidden)return;el.topHud.classList.remove('quiet');el.powerDock.classList.remove('quiet');el.controlsDock.classList.remove('quiet');
+    clearTimeout(quietTimer);quietTimer=setTimeout(()=>{el.topHud.classList.add('quiet');el.powerDock.classList.add('quiet');el.controlsDock.classList.add('quiet');},4000);
+  }
+  function flashMilestone(){const f=()=>{el.milestoneFlash.classList.add('show');setTimeout(()=>el.milestoneFlash.classList.remove('show'),380);};f();setTimeout(f,480);setTimeout(f,820);}
+  function pulseBoard(){const s0=performance.now();const tick=()=>{const t=Math.min(1,(performance.now()-s0)/160);boardGroup.scale.setScalar(1+Math.sin(t*Math.PI)*.012);if(t<1)requestAnimationFrame(tick);else boardGroup.scale.setScalar(1);};tick();}
+
+  // ════════════════════════════════════════════════════════════════════════
+  // SWIPE DIRECTION (6-direction detection)
+  // ════════════════════════════════════════════════════════════════════════
+  function getSwipeDir(dx,dy){
+    const ax=Math.abs(dx),ay=Math.abs(dy),r=ax/(ay||.001);
+    if(r>SWIPE_RATIO)return dx>0?'right':'left';
+    if(1/r>SWIPE_RATIO)return dy<0?'up':'down';
+    if(dx>0&&dy<0)return 'back';   // ↗
+    if(dx<0&&dy>0)return 'front';  // ↙
+    return null;
+  }
+  function showSwipeDir(dir){
+    if(!dir){el.swipeDirInd.classList.remove('show');return;}
+    el.swipeDirInd.textContent=SWIPE_ICONS[dir]||'';el.swipeDirInd.classList.add('show');
+    clearTimeout(swipeDirTimer);swipeDirTimer=setTimeout(()=>el.swipeDirInd.classList.remove('show'),600);
+  }
+
+  // ════════════════════════════════════════════════════════════════════════
+  // INPUT
+  // ════════════════════════════════════════════════════════════════════════
+  function setupInput(){
+    window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));renderer.setSize(innerWidth,innerHeight);});
+    document.addEventListener('keydown',e=>{
+      const map={a:'left',d:'right',q:'up',e:'down',w:'back',s:'front',arrowleft:'left',arrowright:'right',arrowup:'back',arrowdown:'front'};
+      const k=e.key.toLowerCase();
+      if(map[k]){e.preventDefault();move(map[k]);}
+      else if(k==='z'||k==='u')applyUndo();
+      else if(k==='r')newGame();
+      else if(k==='f')toggleFS();
+    });
+
+    // Direction buttons: preview on pointerdown, execute on pointerup
+    document.querySelectorAll('.dirBtn[data-dir]').forEach(btn=>{
+      const dir=btn.dataset.dir;
+      btn.addEventListener('pointerdown',e=>{
+        e.preventDefault();wakeUI();if(busy)return;
+        btn.setPointerCapture?.(e.pointerId);btn.classList.add('previewing');showGhostPreview(dir);
+        btn._ae=setTimeout(()=>{clearGhosts();btn.classList.remove('previewing');move(dir);},1400);
+      });
+      btn.addEventListener('pointerup',e=>{e.preventDefault();clearTimeout(btn._ae);clearGhosts();btn.classList.remove('previewing');move(dir);});
+      btn.addEventListener('pointercancel',()=>{clearTimeout(btn._ae);clearGhosts();btn.classList.remove('previewing');});
+    });
+
+    el.restartBtn.addEventListener('click',()=>{
+      wakeUI();
+      if(restartPending){clearTimeout(restartTimer);restartPending=false;el.restartBtn.classList.remove('pending');newGame();}
+      else{restartPending=true;el.restartBtn.classList.add('pending');showMessage('もう一度↺をタップで新規ゲーム（セーブ消去）。');restartTimer=setTimeout(()=>{restartPending=false;el.restartBtn.classList.remove('pending');},2500);}
+    });
+    el.resetViewBtn.addEventListener('click',()=>{wakeUI();boardGroup.rotation.x=-0.53;boardGroup.rotation.y=0.72;camera.position.set(9.2,8.2,11.2);camera.lookAt(0,0,0);showMessage('視点をリセットしました。');});
+    el.autoRotateBtn.addEventListener('click',()=>{wakeUI();autoRotate=!autoRotate;el.autoRotateBtn.textContent=autoRotate?'回転OFF':'回転ON';showMessage(autoRotate?'自動回転オン。':'自動回転オフ。');});
+    el.swipeModeBtn.addEventListener('click',()=>{
+      wakeUI();swipeMode=!swipeMode;el.swipeModeBtn.textContent=swipeMode?'フリー':'スワイプ';el.swipeModeBtn.classList.toggle('swipeActive',swipeMode);
+      el.swipeBadge.style.display=swipeMode?'inline-block':'none';el.swipeHint.classList.toggle('show',swipeMode);
+      showMessage(swipeMode?'スワイプモード：↗=奥、↙=手前、←→↑↓=4方向。2本指で視点回転。':'フリーモード：1本指ドラッグで視点回転。');
+    });
+    el.soundBtn.addEventListener('click',()=>{wakeUI();soundEnabled=!soundEnabled;el.soundBtn.textContent=soundEnabled?'🔊':'🔇';el.soundBtn.classList.toggle('muted',!soundEnabled);});
+    el.fullscreenBtn.addEventListener('click',()=>{wakeUI();toggleFS();});
+    el.helpBtn.addEventListener('click',()=>{wakeUI();el.helpPanel.classList.add('show');});
+    el.closeHelpBtn.addEventListener('click',()=>{el.helpPanel.classList.remove('show');wakeUI();});
+    el.helpPanel.addEventListener('click',e=>{if(e.target===el.helpPanel)el.helpPanel.classList.remove('show');});
+    el.hideHudBtn.addEventListener('click',()=>{hudHidden=!hudHidden;if(hudHidden){el.topHud.classList.add('quiet');el.powerDock.classList.add('quiet');el.controlsDock.classList.add('quiet');showMessage('UIを薄くしました。');}else{wakeUI();showMessage('UIを表示しました。');}});
+    el.collapseControls.addEventListener('click',()=>{el.controlsDock.classList.add('collapsed');wakeUI();});
+    el.toggleControls.addEventListener('click',()=>{el.controlsDock.classList.remove('collapsed');wakeUI();});
+    el.deleteBtn.addEventListener('click',()=>togglePower('delete'));
+    el.swapBtn.addEventListener('click',()=>togglePower('swap'));
+    el.undoBtn.addEventListener('click',()=>togglePower('undo'));
+    el.bigDropBtn.addEventListener('click',()=>togglePower('bigdrop'));
+
+    const cv=renderer.domElement;
+    cv.addEventListener('pointerdown',onPD,{passive:false});cv.addEventListener('pointermove',onPM,{passive:false});
+    cv.addEventListener('pointerup',onPU,{passive:false});cv.addEventListener('pointercancel',onPC,{passive:false});
+    cv.addEventListener('wheel',e=>{e.preventDefault();wakeUI();camera.position.setLength(THREE.MathUtils.clamp(camera.position.length()+Math.sign(e.deltaY),7,24));camera.lookAt(0,0,0);},{passive:false});
+  }
+
+  function onPD(e){
+    e.preventDefault();wakeUI();ensureAudio();renderer.domElement.setPointerCapture?.(e.pointerId);
+    pinch.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch.pointers.size===2){const pts=Array.from(pinch.pointers.values());pinch.active=true;pinch.startDist=d2(pts[0],pts[1]);pinch.startCameraLen=camera.position.length();pinch.lastCx=undefined;pinch.lastCy=undefined;drag.active=false;return;}
+    drag.active=true;drag.moved=false;drag.dist=0;drag.pointerId=e.pointerId;drag.x=e.clientX;drag.y=e.clientY;drag.startX=e.clientX;drag.startY=e.clientY;
+  }
+  function onPM(e){
+    e.preventDefault();if(pinch.pointers.has(e.pointerId))pinch.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(pinch.active&&pinch.pointers.size>=2){
+      const pts=Array.from(pinch.pointers.values()),dist=d2(pts[0],pts[1]);
+      if(pinch.startDist>0){camera.position.setLength(THREE.MathUtils.clamp(pinch.startCameraLen*(pinch.startDist/dist),7,24));camera.lookAt(0,0,0);}
+      const cx=(pts[0].x+pts[1].x)/2,cy=(pts[0].y+pts[1].y)/2;
+      if(pinch.lastCx!==undefined){boardGroup.rotation.y+=(cx-pinch.lastCx)*.006;boardGroup.rotation.x+=(cy-pinch.lastCy)*.006;boardGroup.rotation.x=THREE.MathUtils.clamp(boardGroup.rotation.x,-1.42,1.42);}
+      pinch.lastCx=cx;pinch.lastCy=cy;return;
+    }
+    if(!drag.active||drag.pointerId!==e.pointerId)return;
+    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.dist+=Math.abs(dx)+Math.abs(dy);if(drag.dist>8)drag.moved=true;
+    if(!swipeMode){boardGroup.rotation.y+=dx*.0085;boardGroup.rotation.x+=dy*.0085;boardGroup.rotation.x=THREE.MathUtils.clamp(boardGroup.rotation.x,-1.42,1.42);}
+    else{
+      const tdx=e.clientX-drag.startX,tdy=e.clientY-drag.startY,td=Math.sqrt(tdx*tdx+tdy*tdy);
+      if(td>SWIPE_THRESHOLD*.65){const dir=getSwipeDir(tdx,tdy);if(dir!==lastGhostDir){lastGhostDir=dir;if(dir){showGhostPreview(dir);showSwipeDir(dir);}else{clearGhosts();el.swipeDirInd.classList.remove('show');}}}
+      else if(lastGhostDir){lastGhostDir=null;clearGhosts();el.swipeDirInd.classList.remove('show');}
+    }
+    drag.x=e.clientX;drag.y=e.clientY;
+  }
+  function onPU(e){
+    e.preventDefault();if(pinch.pointers.has(e.pointerId))pinch.pointers.delete(e.pointerId);
+    if(pinch.active&&pinch.pointers.size<2){pinch.active=false;pinch.lastCx=undefined;pinch.lastCy=undefined;return;}
+    if(drag.active&&drag.pointerId===e.pointerId){
+      const wasTap=!drag.moved&&drag.dist<12;
+      if(swipeMode&&drag.moved&&!pinch.active){
+        const tdx=e.clientX-drag.startX,tdy=e.clientY-drag.startY,td=Math.sqrt(tdx*tdx+tdy*tdy);
+        clearGhosts();el.swipeDirInd.classList.remove('show');
+        if(td>SWIPE_THRESHOLD){const dir=getSwipeDir(tdx,tdy);if(dir){drag.active=false;move(dir);return;}}
       }
+      drag.active=false;if(wasTap)handleTap(e);else clearGhosts();
+    }
+  }
+  function onPC(e){pinch.pointers.delete(e.pointerId);drag.active=false;if(pinch.pointers.size<2){pinch.active=false;pinch.lastCx=undefined;pinch.lastCy=undefined;}clearGhosts();el.swipeDirInd.classList.remove('show');}
+  function d2(a,b){const dx=a.x-b.x,dy=a.y-b.y;return Math.sqrt(dx*dx+dy*dy);}
 
-      function onWheel(e) {
-        e.preventDefault(); wakeUI();
-        const nextLen = THREE.MathUtils.clamp(camera.position.length() + Math.sign(e.deltaY) * 1.0, 7, 24);
-        camera.position.setLength(nextLen); camera.lookAt(0, 0, 0);
-      }
+  function toggleFS(){
+    const doc=document,root=document.documentElement;
+    const cur=doc.fullscreenElement||doc.webkitFullscreenElement;
+    try{if(!cur){const r=root.requestFullscreen||root.webkitRequestFullscreen;if(r)r.call(root);}else{const x=doc.exitFullscreen||doc.webkitExitFullscreen;if(x)x.call(doc);}}catch(e){}
+  }
 
-      function dist2D(a, b) {
-        const dx = a.x - b.x, dy = a.y - b.y;
-        return Math.sqrt(dx * dx + dy * dy);
-      }
+  // ════════════════════════════════════════════════════════════════════════
+  // RENDER LOOP
+  // ════════════════════════════════════════════════════════════════════════
+  function loop(now){
+    const dt=Math.min(50,now-lastTime);lastTime=now;updateAnimations(dt);
+    if(autoRotate&&!drag.active&&!pinch.active)boardGroup.rotation.y+=.0018*dt;
+    starGroup.rotation.y+=.00006*dt;renderer.render(scene,camera);requestAnimationFrame(loop);
+  }
+  function updateAnimations(dt){
+    if(!animations.length)return;const keep=[];
+    for(const a of animations){
+      a.elapsed+=dt;const t=Math.min(1,a.elapsed/a.duration);const tile=tiles.get(a.id);if(!tile)continue;
+      if(a.type==='move')tile.mesh.position.lerpVectors(a.from,a.to,eOC(t));
+      else if(a.type==='spawn')tile.mesh.scale.setScalar(eOB(t));
+      else if(a.type==='mergePulse'){const p=1+Math.sin(t*Math.PI)*.24;tile.mesh.scale.setScalar(p);const g=tile.mesh.userData.glow;if(g?.material)g.material.opacity=.12+Math.sin(t*Math.PI)*.28;}
+      else if(a.type==='delete'){tile.mesh.scale.setScalar(Math.max(.001,1-eIC(t)));tile.mesh.rotation.y+=.09;tile.mesh.rotation.x+=.04;}
+      if(t<1){keep.push(a);}else{if(a.type==='spawn'||a.type==='mergePulse'){tile.mesh.scale.setScalar(1);const g=tile.mesh.userData.glow;if(g?.material)g.material.opacity=tile.value>=128?.16:.08;}}
+    }
+    animations=keep;
+  }
+  const eOC=t=>1-Math.pow(1-t,3);
+  const eIC=t=>t*t*t;
+  const eOB=t=>{const c1=1.70158,c3=c1+1;return 1+c3*Math.pow(t-1,3)+c1*Math.pow(t-1,2);};
 
-      function toggleFullscreen() {
-        const doc = document, root = document.documentElement;
-        const current = doc.fullscreenElement || doc.webkitFullscreenElement;
-        try {
-          if (!current) {
-            const req = root.requestFullscreen || root.webkitRequestFullscreen;
-            req ? req.call(root) && showMessage('フルスクリーン開始。') : showMessage('このブラウザではフルスクリーン非対応です。');
-          } else {
-            const exit = doc.exitFullscreen || doc.webkitExitFullscreen;
-            if (exit) exit.call(doc);
-          }
-        } catch(e) { showMessage('フルスクリーンにできませんでした。'); }
-      }
+  function clearGroup(g){while(g.children.length){const c=g.children[0];g.remove(c);disposeObject(c);}}
+  function disposeObject(obj){obj.traverse?.(n=>{if(n.geometry)n.geometry.dispose();if(n.material){const ms=Array.isArray(n.material)?n.material:[n.material];for(const m of ms){if(m.map)m.map.dispose();m.dispose?.();}}});}
+})();
+</script>
 
-      function resetView() {
-        boardGroup.rotation.x = -0.53; boardGroup.rotation.y = 0.72;
-        camera.position.set(9.2, 8.2, 11.2); camera.lookAt(0, 0, 0);
-        showMessage('視点をリセットしました。');
-      }
-
-      function onResize() {
-        camera.aspect = window.innerWidth / window.innerHeight;
-        camera.updateProjectionMatrix();
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-        renderer.setSize(window.innerWidth, window.innerHeight);
-      }
-
-      // ─── Render Loop ──────────────────────────────────────────────────────────
-      function loop(now) {
-        const dt = Math.min(50, now - lastTime); lastTime = now;
-        updateAnimations(dt);
-        if (autoRotate && !drag.active && !pinch.active) boardGroup.rotation.y += 0.0018 * dt;
-        starGroup.rotation.y += 0.00006 * dt;
-        renderer.render(scene, camera);
-        requestAnimationFrame(loop);
-      }
-
-      function updateAnimations(dt) {
-        if (!animations.length) return;
-        const keep = [];
-        for (const anim of animations) {
-          anim.elapsed += dt;
-          const t = Math.min(1, anim.elapsed / anim.duration);
-          const tile = tiles.get(anim.id);
-          if (!tile) continue;
-
-          if (anim.type === 'move') {
-            tile.mesh.position.lerpVectors(anim.from, anim.to, easeOutCubic(t));
-          } else if (anim.type === 'spawn') {
-            tile.mesh.scale.setScalar(easeOutBack(t));
-          } else if (anim.type === 'mergePulse') {
-            const pulse = 1 + Math.sin(t * Math.PI) * 0.24;
-            tile.mesh.scale.setScalar(pulse);
-            const glow = tile.mesh.userData.glow;
-            if (glow?.material) glow.material.opacity = 0.12 + Math.sin(t * Math.PI) * 0.28;
-          } else if (anim.type === 'delete') {
-            tile.mesh.scale.setScalar(Math.max(0.001, 1 - easeInCubic(t)));
-            tile.mesh.rotation.y += 0.09; tile.mesh.rotation.x += 0.04;
-          }
-
-          if (t < 1) {
-            keep.push(anim);
-          } else {
-            if (anim.type === 'spawn' || anim.type === 'mergePulse') {
-              tile.mesh.scale.setScalar(1);
-              const glow = tile.mesh.userData.glow;
-              if (glow?.material) glow.material.opacity = tile.value >= 128 ? 0.16 : 0.08;
-            }
-          }
-        }
-        animations = keep;
-      }
-
-      // ─── Easing ───────────────────────────────────────────────────────────────
-      function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
-      function easeInCubic(t) { return t * t * t; }
-      function easeOutBack(t) {
-        const c1 = 1.70158, c3 = c1 + 1;
-        return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
-      }
-
-      // ─── Utils ───────────────────────────────────────────────────────────────
-      function clearGroup(group) {
-        while (group.children.length) {
-          const child = group.children[0];
-          group.remove(child);
-          disposeObject(child);
-        }
-      }
-
-      function disposeObject(obj) {
-        obj.traverse?.(node => {
-          if (node.geometry) node.geometry.dispose();
-          if (node.material) {
-            const mats = Array.isArray(node.material) ? node.material : [node.material];
-            for (const mat of mats) {
-              if (mat.map) mat.map.dispose();
-              mat.dispose?.();
-            }
-          }
-        });
-      }
-
-    })();
-  </script>
 </body>
 </html>
